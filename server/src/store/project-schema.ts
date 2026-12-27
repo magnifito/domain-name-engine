@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Direction, Discovery } from '../discovery/schema.js';
 import type { DomainCheck } from '../domain/types.js';
 import { NAME_STYLES, nonBlank, RulesetIdSchema } from '../rulesets/schema.js';
 import { BriefSchema, LANGUAGE_CODE } from './brief.js';
@@ -64,6 +65,8 @@ export const NameEntrySchema = z.object({
   rulesetId: RulesetIdSchema,
   briefVersion: z.number().int().min(1),
   strategy: z.enum(NAME_STYLES).optional(),
+  direction: Direction.optional(),
+  technique: Direction.optional(),
   rationale: nonBlank(500).optional(),
   scoreParts: ScorePartsSchema,
   score: z.number().min(0).max(100).nullable(),
@@ -99,6 +102,7 @@ export const ProjectSchema = z.object({
   names: z.array(NameEntrySchema),
   checks: z.record(z.string(), NameChecksSchema),
   shortlist: z.array(z.string()),
+  discovery: Discovery.optional(),
 });
 export type Project = z.output<typeof ProjectSchema>;
 

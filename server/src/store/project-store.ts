@@ -71,6 +71,8 @@ export interface NewName {
   label?: string;
   rulesetId: string;
   strategy?: NameStyle;
+  direction?: string;
+  technique?: string;
   rationale?: string;
   scoreParts?: ScoreParts;
 }
@@ -298,6 +300,8 @@ export class ProjectStore {
           rulesetId: item.rulesetId,
           briefVersion: project.brief.version,
           strategy: item.strategy,
+          direction: item.direction,
+          technique: item.technique,
           rationale: item.rationale,
           scoreParts,
           score: computeScore(scoreParts, weights.get(item.rulesetId) ?? EQUAL_WEIGHTS),
@@ -312,9 +316,15 @@ export class ProjectStore {
     });
   }
 
-  addChecks(slug: string, batches: CheckBatch[]): Promise<Mutation<StoredChecks[]>> {
-    return this.update(slug, (project) =>
-      batches.map((batch) => {
+  addChecks(
+    slug: string,
+    batches: CheckBatch[],
+    checkpoint?: (project: Project) => boolean,
+  ): Promise<Mutation<StoredChecks[]>> {
+    return this.update(slug, (project) => {
+      // Commit the cursor with the results, or discard a late response from a cancelled run.
+      if (checkpoint && !checkpoint(project)) return [];
+      return batches.map((batch) => {
         const entry = findName(project, batch.name);
         for (const result of batch.results) {
           if (Buffer.byteLength(JSON.stringify(result), 'utf8') > MAX_RESULT_BYTES) {
@@ -354,8 +364,8 @@ export class ProjectStore {
         const bucket = RESEARCH_BUCKET[batch.kind];
         checks[bucket] = mergeResearch(batch.kind, checks[bucket], incoming);
         return { name: entry.label, kind: batch.kind, stored: checks[bucket].length };
-      }),
-    );
+      });
+    });
   }
 
   addNotes(slug: string, notes: NewNote[]): Promise<Mutation<{ added: number }>> {
@@ -409,6 +419,13 @@ export class ProjectStore {
   }
 
   /** Loads, changes, and writes one project under a per-slug lock. Nothing is written on a throw. */
+  editDiscovery<T>(
+    slug: string,
+    change: (project: Project, at: string) => T,
+  ): Promise<Mutation<T>> {
+    return this.update(slug, change);
+  }
+
   private update<T>(
     slug: string,
     change: (project: Project, at: string) => T,

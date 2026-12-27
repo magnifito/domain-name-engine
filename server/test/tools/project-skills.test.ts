@@ -7,6 +7,11 @@ const SKILLS = ['brief', 'generate', 'find-domain'];
 
 // Tool names from the spec's MCP tools table, plus Plan 2's project_update_brief.
 const KNOWN_TOOLS = [
+  'discovery_overview',
+  'discovery_choose',
+  'discovery_expand',
+  'discovery_search',
+  'discovery_market',
   'check_domains',
   'profile_domain',
   'check_handles',
@@ -28,7 +33,7 @@ const KNOWN_TOOLS = [
   'registrar_status',
 ];
 
-const TOOL_TOKEN = /\b(?:check|profile|search|project|ruleset|tld|registrar)_[a-z_]+\b/g;
+const TOOL_TOKEN = /\b(?:check|profile|search|project|ruleset|tld|registrar|discovery)_[a-z_]+\b/g;
 
 async function skill(name: string): Promise<string> {
   return readFile(new URL(`../../../skills/${name}/SKILL.md`, import.meta.url), 'utf8');
@@ -50,12 +55,13 @@ describe('Plan 2 skills', () => {
     expect(await skill(name)).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
-  it('every project_* and ruleset_* tool a skill names is registered', async () => {
+  it('project, discovery and ruleset tools a skill names are registered', async () => {
     const client = await connectClient({} as Runtime);
     const registered = new Set((await client.listTools()).tools.map((t) => t.name));
     for (const name of SKILLS) {
       for (const token of (await skill(name)).match(TOOL_TOKEN) ?? []) {
-        if (/^(?:project|ruleset)_/.test(token)) expect(registered.has(token), token).toBe(true);
+        if (/^(?:project|ruleset|discovery)_/.test(token))
+          expect(registered.has(token), token).toBe(true);
       }
     }
   });

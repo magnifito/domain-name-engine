@@ -32,18 +32,30 @@ Start with `find-domain`. It runs the other skills in order on one saved project
 |---|---|---|
 | `find-domain` | Runs the full flow: brief, generate, research, language check, report. | "Help me name my startup." |
 | `brief` | Prefills known context, collects missing preferences with clickable choices when supported, and saves the confirmed brief. | "Start a naming brief for a meal-planning app." |
-| `generate` | Explores distinct concepts and structures, judges before domain checks, and presents up to six worthwhile names in chat. You pick the shortlist. | "Generate names for project fridgely." |
+| `generate` | Explores distinct concepts, uses your feedback and checks domains within the chosen budget. You pick the shortlist. | "Run a deep search for project fridgely." |
 | `research` | Checks eligible domains, trademarks, competitors, and requested handles. Registered-domain profiles are opt-in. | "Research my shortlist." |
 | `language-check` | Reviews meaning and pronunciation in the brief's target languages. | "Check the shortlist in German and Spanish." |
 | `report` | Compares finalists and dated registrar evidence directly in chat; exports `report.md` only when requested. | "Write the report." |
 
 ## How the search chooses names
 
-The agent explores several distinct creative territories and name structures, then rejects weak ideas before checking domains. It expands underexplored directions when needed, normally within three batches per invocation. A free domain cannot rescue a weak name, and a shortlist does not have to meet a quota.
+Start with a quick search, request a deep search for more breadth, or ask for an exhaustive search. The agent explores the product's actual work and language, then tries a second pass without its obvious vocabulary. It draws on [36 creative techniques](skills/generate/references/techniques.md). When the host supports and permits independent agents, they can draft separately before blind comparison. Otherwise one agent uses separate passes.
+
+| Mode | Directions | Draft budget | Unique domain checks | Finalists |
+|---|---:|---:|---:|---:|
+| Quick | 6 | 100 | 30 | up to 5 |
+| Deep | 20 | 1,000 | 300 | up to 10 |
+| Exhaustive | 40 | 5,000 | 1,500 | up to 25 |
+
+The agent tracks total effort across waves and stops early if further exploration adds little. The server caps each expansion and search independently. For creative-only requests, no domains are checked and ideas are labeled unchecked. Explicit comparisons, reasons and intent to buy are saved separately from the shortlist. They stay in the current project. Historic counts from different briefs are descriptive and old entries can lack direction labels.
+
+For example, try “Run a deep search for exact .com names. Keep the calm sound of my favorites, but explore different ideas.” For subsequent rounds the agent balances promising associations, new ones and contrasting approaches. See the [standalone plan](docs/discovery-plan.html).
 
 The saved brief can retain the emotional promise, creative guidance, and liked/rejected/benchmark examples with reasons. `nameRules.domainPolicy.tlds` restricts the search to an exclusive list, such as `["com"]`. Affix fallbacks and registered-domain suggestions are off unless explicitly enabled with `allowAffixes` or `includeRegistered`. These are skill workflow policies; the low-level checking tools remain available for direct investigations.
 
-Results lead with up to six worthwhile names, their associations, strengths, weaknesses, and dated evidence. Scores are the agent's subjective ratings, not independent quality measurements, and different ruleset scores are not directly comparable. No compelling result is a valid outcome; the agent should calibrate rather than promote weak survivors.
+For background searches, keep the MCP server running and use a single server to write each project. Results and progress are saved together. After a restart, use `discovery_overview` to find the search ID, then `discovery_search` with `{ "slug": "your-project", "request": { "action": "resume", "id": "<search-id>" } }`. Pause or cancel using the same structure. A changed brief requires a new search. Finished checks remain in the project when another search replaces the queue. An unresolved check remains unknown. See [search operations](skills/generate/references/discovery.md) for limits and examples.
+
+For opt-in acquisition research, bring a listing export or use a host with public web research. Listing screening is local. It does not retrieve inventory, watch auctions, reserve, bid, contact an owner or purchase anything. Verify original sources and registrar evidence before acting.
 
 Existing projects still load without the new optional fields. New fields should be edited with this version of the engine; older versions do not understand them. Internal project/check storage continues normally, but file reports and visual review surfaces are opt-in.
 
@@ -54,6 +66,11 @@ The skills call these tools. You can also call them directly.
 | Tool | Purpose |
 |---|---|
 | `check_domains` | Availability for a list of label and TLD pairs |
+| `discovery_overview` | Read the brief, historical direction results, explicit preferences, latest job and paged results |
+| `discovery_choose` | Record a user's preference, rejection, neutral pass or intent to buy |
+| `discovery_expand` | Interleave and filter curated families or complete drafts before editorial review |
+| `discovery_search` | Start, pause, resume or cancel background checks of exact saved labels |
+| `discovery_market` | Screen supplied listings by project policy, price, currency and timing |
 | `profile_domain` | Profile of a registered domain |
 | `check_handles` | Handle availability across platforms |
 | `search_trademarks` | Similar marks in EUIPO, plus manual search links |

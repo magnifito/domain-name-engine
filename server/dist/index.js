@@ -1,5 +1,5 @@
 import process$1 from "node:process";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { access, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
@@ -10,6 +10,7 @@ import { request } from "node:http";
 import { request as request$1 } from "node:https";
 import { Readable, pipeline } from "node:stream";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
+import { setTimeout as setTimeout$1 } from "node:timers/promises";
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -1015,7 +1016,7 @@ const guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9
 /** Returns a regex for validating an RFC 9562/4122 UUID.
 *
 * @param version Optionally specify a version 1-8. If no version is specified, all versions are supported. */
-const uuid = (version) => {
+const uuid$1 = (version) => {
 	if (!version) return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
 	return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
 };
@@ -1551,8 +1552,8 @@ const $ZodUUID = /*@__PURE__*/ $constructor("$ZodUUID", (inst, def) => {
 			v8: 8
 		}[def.version];
 		if (v === void 0) throw new Error(`Invalid UUID version: "${def.version}"`);
-		def.pattern ?? (def.pattern = uuid(v));
-	} else def.pattern ?? (def.pattern = uuid());
+		def.pattern ?? (def.pattern = uuid$1(v));
+	} else def.pattern ?? (def.pattern = uuid$1());
 	$ZodStringFormat.init(inst, def);
 });
 const $ZodEmail = /*@__PURE__*/ $constructor("$ZodEmail", (inst, def) => {
@@ -5303,10 +5304,16 @@ const ZodUUID = /*@__PURE__*/ $constructor("ZodUUID", (inst, def) => {
 	$ZodUUID.init(inst, def);
 	ZodStringFormat.init(inst, def);
 });
+function uuid(params) {
+	return /* @__PURE__ */ _uuid(ZodUUID, params);
+}
 const ZodURL = /*@__PURE__*/ $constructor("ZodURL", (inst, def) => {
 	$ZodURL.init(inst, def);
 	ZodStringFormat.init(inst, def);
 });
+function url$1(params) {
+	return /* @__PURE__ */ _url(ZodURL, params);
+}
 const ZodEmoji = /*@__PURE__*/ $constructor("ZodEmoji", (inst, def) => {
 	$ZodEmoji.init(inst, def);
 	ZodStringFormat.init(inst, def);
@@ -7923,7 +7930,7 @@ function readEnv(env, name) {
 	return readOne(env, `USER_CONFIG_${name}`) ?? readOne(env, name);
 }
 // src/config.ts
-const VERSION = "0.3.0";
+const VERSION = "1.0.0";
 const REPO_URL = "https://github.com/magnifito/domain-name-engine";
 const USER_AGENT = `domain-name-engine/${VERSION} (+${REPO_URL})`;
 function engineHome(env = process.env) {
@@ -21140,6 +21147,71 @@ function slugify(title) {
 function nameLabel(name) {
 	return normalizeLabel(stripMarks(name).replace(/[\s_'’]+/g, ""));
 }
+// src/discovery/schema.ts
+const budgets = {
+	quick: {
+		directions: 6,
+		drafts: 100,
+		checks: 30,
+		finalists: 5
+	},
+	deep: {
+		directions: 20,
+		drafts: 1e3,
+		checks: 300,
+		finalists: 10
+	},
+	exhaustive: {
+		directions: 40,
+		drafts: 5e3,
+		checks: 1500,
+		finalists: 25
+	}
+};
+const Mode = _enum([
+	"quick",
+	"deep",
+	"exhaustive"
+]);
+const Direction = nonBlank(80);
+const iso$1 = datetime({ offset: true });
+const Choice = object$1({
+	label: nonBlank(63),
+	against: nonBlank(63).optional(),
+	decision: _enum([
+		"prefer",
+		"reject",
+		"would_buy",
+		"pass"
+	]),
+	reason: nonBlank(500),
+	traits: array(nonBlank(60)).max(6).optional().describe("Only qualities the user explicitly cited, e.g. short, gentle rhythm"),
+	domain: nonBlank(253).optional().describe("Exact domain for a would_buy decision")
+});
+const Queue = object$1({
+	id: uuid(),
+	mode: Mode,
+	briefVersion: int().positive(),
+	domains: array(nonBlank(253)).min(1).max(1500),
+	cursor: int().nonnegative(),
+	state: _enum([
+		"running",
+		"paused",
+		"complete",
+		"cancelled"
+	]),
+	startedAt: iso$1,
+	failure: nonBlank(300).optional(),
+	retries: int().nonnegative(),
+	chunk: int().min(1).max(12)
+});
+const Discovery = object$1({
+	choices: array(Choice.extend({
+		at: iso$1,
+		briefVersion: int().positive()
+	})),
+	queue: Queue.optional()
+});
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
 /** Ruleset id recorded for names the user supplied instead of generated ones. */
 const USER_RULESET = "user";
@@ -21209,6 +21281,8 @@ const NameEntrySchema = object$1({
 	rulesetId: RulesetIdSchema,
 	briefVersion: number().int().min(1),
 	strategy: _enum(NAME_STYLES).optional(),
+	direction: Direction.optional(),
+	technique: Direction.optional(),
 	rationale: nonBlank(500).optional(),
 	scoreParts: ScorePartsSchema,
 	score: number().min(0).max(100).nullable(),
@@ -21237,7 +21311,8 @@ const ProjectSchema = object$1({
 	briefHistory: array(BriefRecordSchema),
 	names: array(NameEntrySchema),
 	checks: record(string(), NameChecksSchema),
-	shortlist: array(string())
+	shortlist: array(string()),
+	discovery: Discovery.optional()
 });
 /** Validates a parsed project.json, checking schemaVersion first for a clear upgrade message. */
 function parseProject(raw) {
@@ -21443,6 +21518,8 @@ var ProjectStore = class {
 					rulesetId: item.rulesetId,
 					briefVersion: project.brief.version,
 					strategy: item.strategy,
+					direction: item.direction,
+					technique: item.technique,
 					rationale: item.rationale,
 					scoreParts,
 					score: computeScore(scoreParts, weights.get(item.rulesetId) ?? EQUAL_WEIGHTS),
@@ -21456,34 +21533,37 @@ var ProjectStore = class {
 			return result;
 		});
 	}
-	addChecks(slug, batches) {
-		return this.update(slug, (project) => batches.map((batch) => {
-			const entry = findName(project, batch.name);
-			for (const result of batch.results) if (Buffer.byteLength(JSON.stringify(result), "utf8") > MAX_RESULT_BYTES) throw new StoreError(`A ${batch.kind} result for "${batch.name}" is larger than 32 KiB; store a trimmed result.`);
-			let checks = project.checks[entry.label];
-			if (!checks) {
-				checks = emptyChecks();
-				project.checks[entry.label] = checks;
-			}
-			if (batch.kind === "domain") {
-				const incoming = parseOrThrow(array(DomainCheckSchema), batch.results, `Invalid domain results for "${batch.name}"`);
-				for (const check of incoming) if (!(check.domain.toLowerCase().split(".")[0] ?? "").includes(entry.label)) throw new StoreError(`"${check.domain}" does not belong to "${entry.name}"; its first label must contain "${entry.label}".`);
-				checks.domains = mergeBy(checks.domains, incoming, (c) => c.domain);
+	addChecks(slug, batches, checkpoint) {
+		return this.update(slug, (project) => {
+			if (checkpoint && !checkpoint(project)) return [];
+			return batches.map((batch) => {
+				const entry = findName(project, batch.name);
+				for (const result of batch.results) if (Buffer.byteLength(JSON.stringify(result), "utf8") > MAX_RESULT_BYTES) throw new StoreError(`A ${batch.kind} result for "${batch.name}" is larger than 32 KiB; store a trimmed result.`);
+				let checks = project.checks[entry.label];
+				if (!checks) {
+					checks = emptyChecks();
+					project.checks[entry.label] = checks;
+				}
+				if (batch.kind === "domain") {
+					const incoming = parseOrThrow(array(DomainCheckSchema), batch.results, `Invalid domain results for "${batch.name}"`);
+					for (const check of incoming) if (!(check.domain.toLowerCase().split(".")[0] ?? "").includes(entry.label)) throw new StoreError(`"${check.domain}" does not belong to "${entry.name}"; its first label must contain "${entry.label}".`);
+					checks.domains = mergeBy(checks.domains, incoming, (c) => c.domain);
+					return {
+						name: entry.label,
+						kind: batch.kind,
+						stored: checks.domains.length
+					};
+				}
+				const incoming = parseOrThrow(array(ResearchResultSchema), batch.results, `Invalid ${batch.kind} results for "${batch.name}"`);
+				const bucket = RESEARCH_BUCKET[batch.kind];
+				checks[bucket] = mergeResearch(batch.kind, checks[bucket], incoming);
 				return {
 					name: entry.label,
 					kind: batch.kind,
-					stored: checks.domains.length
+					stored: checks[bucket].length
 				};
-			}
-			const incoming = parseOrThrow(array(ResearchResultSchema), batch.results, `Invalid ${batch.kind} results for "${batch.name}"`);
-			const bucket = RESEARCH_BUCKET[batch.kind];
-			checks[bucket] = mergeResearch(batch.kind, checks[bucket], incoming);
-			return {
-				name: entry.label,
-				kind: batch.kind,
-				stored: checks[bucket].length
-			};
-		}));
+			});
+		});
 	}
 	addNotes(slug, notes) {
 		return this.update(slug, (project, at) => {
@@ -21528,6 +21608,9 @@ var ProjectStore = class {
 		});
 	}
 	/** Loads, changes, and writes one project under a per-slug lock. Nothing is written on a throw. */
+	editDiscovery(slug, change) {
+		return this.update(slug, change);
+	}
 	update(slug, change) {
 		return this.lock(slug, async () => {
 			const loaded = await this.get(slug);
@@ -35381,6 +35464,389 @@ function registerCheckDomains(server, rt) {
 		});
 	});
 }
+// src/discovery/ideas.ts
+const Expansion = object$1({
+	mode: Mode.default("quick"),
+	rulesetId: RulesetIdSchema,
+	families: array(object$1({
+		direction: Direction,
+		technique: Direction,
+		pattern: nonBlank(100).describe("One * for a curated substitution, e.g. \"In *\" or just \"*\" for whole names"),
+		words: array(nonBlank(63)).min(1).max(125)
+	})).min(1).max(40),
+	offset: int().nonnegative().default(0),
+	limit: int().min(1).max(100).default(50)
+});
+function expand(p, r, input) {
+	const { nameRules, personality } = p.brief.data;
+	if (!nameRules.rulesets.includes(r.id)) throw new StoreError("Ruleset outside the project brief.");
+	const overrides = nameRules.overrides;
+	const min = overrides?.minLength ?? r.length.min;
+	const max = overrides?.maxLength ?? r.length.max;
+	const compact = (s) => s.toLowerCase().replace(/[\s_'’]+/gu, "");
+	const banned = [
+		...r.filters.bannedWords,
+		...r.filters.bannedPairs,
+		...overrides?.ban ?? [],
+		...personality.avoid ?? []
+	].map(compact).filter(Boolean);
+	const required = (overrides?.include ?? []).map(compact);
+	const known = new Set(p.names.map((n) => n.label));
+	const seen = /* @__PURE__ */ new Set();
+	const skipped = {
+		invalid: 0,
+		filtered: 0,
+		existing: 0,
+		duplicate: 0
+	};
+	const drafts = [];
+	const count = input.families.reduce((n, f) => n + f.words.length, 0);
+	if (count > budgets[input.mode].drafts) throw new StoreError("Draft budget exceeded.");
+	for (const f of input.families) if (f.pattern.split("*").length !== 2) throw new StoreError("Each pattern needs exactly one *.");
+	for (let i = 0; i < Math.max(...input.families.map((f) => f.words.length)); i++) for (const f of input.families) {
+		const word = f.words[i];
+		if (!word) continue;
+		const name = f.pattern.replace("*", () => word).trim();
+		let label;
+		try {
+			label = nameLabel(name);
+		} catch {
+			skipped.invalid++;
+			continue;
+		}
+		if (name.length > 63 || label.length < min || label.length > max || !r.filters.numbers && /\d/.test(label) || !r.filters.hyphens && label.includes("-") || banned.some((b) => label.includes(b)) || required.some((w) => !label.includes(w))) {
+			skipped.filtered++;
+			continue;
+		}
+		if (known.has(label)) {
+			skipped.existing++;
+			continue;
+		}
+		if (seen.has(label)) {
+			skipped.duplicate++;
+			continue;
+		}
+		seen.add(label);
+		drafts.push({
+			name,
+			label,
+			direction: f.direction,
+			technique: f.technique
+		});
+	}
+	return {
+		drafted: count,
+		skipped,
+		eligible: drafts.length,
+		offset: input.offset,
+		drafts: drafts.slice(input.offset, input.offset + input.limit)
+	};
+}
+function overview(p) {
+	const choices = p.discovery?.choices ?? [];
+	const directions = /* @__PURE__ */ new Map();
+	const traits = /* @__PURE__ */ new Map();
+	const index = new Map(p.names.map((n) => [n.label, n]));
+	for (const n of p.names) {
+		const key = n.direction ?? "(unclassified)";
+		const group = directions.get(key) ?? {
+			names: 0,
+			registered: 0,
+			likely_available: 0,
+			unknown: 0,
+			preferred: 0,
+			rejected: 0,
+			wouldBuy: 0
+		};
+		group.names++;
+		for (const check of p.checks[n.label]?.domains ?? []) group[check.status]++;
+		directions.set(key, group);
+	}
+	for (const c of choices) {
+		const n = index.get(c.label);
+		const group = directions.get(n?.direction ?? "(unclassified)");
+		if (!group || c.decision === "pass") continue;
+		const negative = c.decision === "reject";
+		if (negative) group.rejected++;
+		else if (c.decision === "prefer") group.preferred++;
+		else group.wouldBuy++;
+		for (const key of new Set(c.traits?.map((t) => t.trim().toLowerCase()))) {
+			const counts = traits.get(key) ?? {
+				positive: 0,
+				negative: 0
+			};
+			if (negative) counts.negative++;
+			else counts.positive++;
+			traits.set(key, counts);
+		}
+	}
+	return {
+		budgets,
+		brief: p.brief,
+		shortlist: p.shortlist,
+		totalNames: p.names.length,
+		recentNames: p.names.slice(-30).map((n) => n.name),
+		decisions: choices.length,
+		recentChoices: choices.slice(-15),
+		traits: Object.fromEntries(traits),
+		directions: Object.fromEntries(directions)
+	};
+}
+// src/discovery/market.ts
+const currency = string().regex(/^[A-Z]{3}$/);
+const Market = object$1({
+	budget: object$1({
+		currency,
+		max: number().nonnegative()
+	}).optional(),
+	listings: array(object$1({
+		domain: string().min(3).max(253),
+		channel: _enum([
+			"aftermarket",
+			"auction",
+			"expiring",
+			"dropping",
+			"parked"
+		]),
+		source: url$1({ protocol: /^https?$/ }).max(1e3),
+		checkedAt: datetime({ offset: true }),
+		eventAt: datetime({ offset: true }).optional(),
+		price: object$1({
+			amount: number().nonnegative(),
+			currency,
+			kind: _enum([
+				"asking",
+				"bid",
+				"buy_now"
+			])
+		}).optional()
+	})).min(1).max(100)
+});
+function screenListings(p, input, now = Date.now()) {
+	const policy = p.brief.data.nameRules.domainPolicy;
+	if (!policy?.includeRegistered) throw new StoreError("Registered-domain research is disabled for this project.");
+	const screened = [];
+	const seen = /* @__PURE__ */ new Set();
+	const excluded = {
+		invalid: 0,
+		policy: 0,
+		duplicate: 0,
+		outdated: 0,
+		overBudget: 0
+	};
+	for (const row of input.listings) {
+		let domain;
+		try {
+			const { label, tld } = splitDomain(row.domain);
+			if (policy.tlds && !policy.tlds.includes(tld)) {
+				excluded.policy++;
+				continue;
+			}
+			domain = joinDomain(label, tld);
+		} catch (e) {
+			if (!(e instanceof ValidationError)) throw e;
+			excluded.invalid++;
+			continue;
+		}
+		if (Date.parse(row.checkedAt) > now || row.eventAt && Date.parse(row.eventAt) <= now) {
+			excluded.outdated++;
+			continue;
+		}
+		const { price } = row;
+		const comparable = input.budget && price?.currency === input.budget.currency;
+		if (comparable && price && input.budget && price.amount > input.budget.max) {
+			excluded.overBudget++;
+			continue;
+		}
+		const key = `${domain} ${row.source} ${row.channel}`;
+		if (seen.has(key)) {
+			excluded.duplicate++;
+			continue;
+		}
+		seen.add(key);
+		screened.push({
+			...row,
+			domain,
+			budgetStatus: !input.budget ? "unspecified" : comparable && price?.kind !== "bid" ? "within_listed_price" : "unverified"
+		});
+	}
+	return {
+		screened,
+		excluded,
+		note: "Imported leads only. Recheck source, ownership, price, fees, renewal and event timing. No purchase availability or drop is confirmed."
+	};
+}
+// src/discovery/queue.ts
+function exactDomains(project, domains) {
+	const labels = new Set(project.names.map((n) => n.label));
+	const allowed = project.brief.data.nameRules.domainPolicy?.tlds;
+	return [...new Set(domains.map((domain) => {
+		const { label, tld } = splitDomain(domain);
+		if (!labels.has(label)) throw new StoreError(`Add the exact label before checking ${domain}`);
+		if (allowed && !allowed.includes(tld)) throw new StoreError(`TLD outside project policy: ${tld}`);
+		return joinDomain(label, tld);
+	}))];
+}
+function progress(q, active) {
+	const { domains, ...info } = q;
+	return {
+		...info,
+		state: q.state === "running" && !active ? "interrupted" : q.state,
+		total: domains.length,
+		remaining: domains.length - q.cursor
+	};
+}
+var DiscoveryQueue = class {
+	rt;
+	wait;
+	active = /* @__PURE__ */ new Map();
+	constructor(rt, wait = setTimeout$1) {
+		this.rt = rt;
+		this.wait = wait;
+	}
+	status(slug, q) {
+		return progress(q, this.active.get(slug)?.id === q.id);
+	}
+	async control(slug, request) {
+		const { result: q, loaded } = await this.rt.projectStore.editDiscovery(slug, (p, at) => {
+			p.discovery ??= { choices: [] };
+			const discovery = p.discovery;
+			const old = discovery.queue;
+			if (request.action === "start") {
+				if (old && (old.state === "running" || old.state === "paused")) throw new StoreError("Resume or cancel the existing search first.");
+				const domains = exactDomains(p, request.domains);
+				if (!domains.length || domains.length > budgets[request.mode].checks) throw new StoreError("Search exceeds the mode budget or has no domains.");
+				const next = {
+					id: randomUUID(),
+					briefVersion: p.brief.version,
+					mode: request.mode,
+					domains,
+					cursor: 0,
+					state: "running",
+					startedAt: at,
+					retries: 0,
+					chunk: 6
+				};
+				discovery.queue = next;
+				return next;
+			}
+			if (!old || request.id !== old.id) throw new StoreError("No matching search in this project.");
+			if (old.state === "complete" || old.state === "cancelled") throw new StoreError("Search already finished.");
+			if (request.action === "resume") {
+				if (this.active.has(slug)) throw new StoreError("Worker still active. Wait for the current chunk to finish.");
+				if (old.briefVersion !== p.brief.version) throw new StoreError("Brief changed. Cancel and rebuild the search.");
+				exactDomains(p, old.domains);
+				old.state = "running";
+				old.failure = void 0;
+			} else old.state = request.action === "cancel" ? "cancelled" : "paused";
+			return old;
+		});
+		if (q.state === "running") {
+			const worker = {
+				id: q.id,
+				stop: new AbortController()
+			};
+			this.active.set(slug, worker);
+			this.run(slug, q, worker.stop.signal).catch(async () => {
+				if (worker.stop.signal.aborted) return;
+				await this.rt.projectStore.editDiscovery(slug, (p) => {
+					const live = p.discovery?.queue;
+					if (live?.id === q.id && live.state === "running") {
+						live.state = "paused";
+						live.failure = "Worker failed. Inspect local storage and resume.";
+					}
+				}).catch(() => void 0);
+			}).finally(() => {
+				if (this.active.get(slug) === worker) this.active.delete(slug);
+			});
+		} else {
+			const worker = this.active.get(slug);
+			if (worker?.id === q.id) {
+				worker.stop.abort();
+				this.active.delete(slug);
+			}
+		}
+		return {
+			info: this.status(slug, q),
+			loaded
+		};
+	}
+	async lookup(domains, signal) {
+		const results = /* @__PURE__ */ new Map();
+		let pending = domains;
+		for (let attempt = 0; attempt < 2; attempt++) {
+			if (attempt) await this.wait(1e3);
+			signal.throwIfAborted();
+			try {
+				const rows = await this.rt.checkDomains(pending);
+				for (const row of rows) if (pending.includes(row.domain)) results.set(row.domain, row);
+			} catch {}
+			pending = domains.filter((d) => !results.has(d) || results.get(d)?.status === "unknown");
+			if (!pending.length) return {
+				results,
+				retried: attempt
+			};
+		}
+		return {
+			results,
+			retried: 1
+		};
+	}
+	async run(slug, initial, signal) {
+		let q = initial;
+		let failures = 0;
+		while (q.state === "running") {
+			const { project } = await this.rt.projectStore.get(slug);
+			const current = project.discovery?.queue;
+			if (!current || current.id !== q.id || current.state !== "running") return;
+			if (project.brief.version !== q.briefVersion) {
+				await this.control(slug, {
+					action: "pause",
+					id: q.id
+				});
+				return;
+			}
+			const domains = q.domains.slice(q.cursor, q.cursor + q.chunk);
+			const { results, retried } = await this.lookup(domains, signal);
+			signal.throwIfAborted();
+			const rows = domains.map((domain) => results.get(domain) ?? {
+				domain,
+				status: "unknown",
+				source: "none",
+				confidence: "low",
+				checkedAt: (/* @__PURE__ */ new Date()).toISOString(),
+				reason: "No response after two attempts."
+			});
+			failures = rows.filter((r) => r.status === "unknown").length === rows.length ? failures + 1 : 0;
+			const { loaded } = await this.rt.projectStore.addChecks(slug, rows.map((r) => ({
+				name: splitDomain(r.domain).label,
+				kind: "domain",
+				results: [r]
+			})), (p) => {
+				const live = p.discovery?.queue;
+				if (signal.aborted || !live || live.id !== q.id || live.cursor !== q.cursor || live.state !== "running") return false;
+				if (p.brief.version !== q.briefVersion) {
+					live.state = "paused";
+					live.failure = "Brief changed. Rebuild the search.";
+					return false;
+				}
+				live.cursor += rows.length;
+				live.retries += retried;
+				live.chunk = retried ? Math.max(1, Math.floor(live.chunk / 2)) : Math.min(12, live.chunk + 2);
+				if (live.cursor >= live.domains.length) live.state = "complete";
+				else if (failures >= 3) {
+					live.state = "paused";
+					live.failure = "Three unresolved chunks. Check connectivity before resuming.";
+				}
+				return true;
+			});
+			const next = loaded.project.discovery?.queue;
+			if (!next || next.id !== q.id || next.cursor === q.cursor) return;
+			q = next;
+			if (retried && q.state === "running") await this.wait(1e3 * 2 ** failures);
+		}
+	}
+};
 // src/tools/project-common.ts
 const READ_ONLY = {
 	readOnlyHint: true,
@@ -35421,6 +35887,132 @@ function recoveryWarning(loaded) {
 /** Throws StoreError naming the first ruleset id that does not exist. */
 async function assertRulesetsExist(rt, ids) {
 	for (const id of ids) await rt.rulesetStore.get(id);
+}
+// src/tools/discovery.ts
+const slug = string().regex(SLUG);
+const domain = nonBlank(253);
+function registerDiscovery(server, rt) {
+	const queue = new DiscoveryQueue(rt);
+	server.registerTool("discovery_overview", {
+		description: "Read the current brief, project-only explicit taste signals, historical direction counts and search status. Counts span all brief versions. Optionally retrieve a page of completed results.",
+		annotations: READ_ONLY,
+		inputSchema: {
+			slug,
+			results: _enum([
+				"all",
+				"likely_available",
+				"registered",
+				"unknown"
+			]).optional(),
+			offset: int().nonnegative().default(0)
+		}
+	}, async ({ slug, results, offset }) => runStoreTool(async () => {
+		const loaded = await rt.projectStore.get(slug);
+		const p = loaded.project;
+		const q = p.discovery?.queue;
+		const rows = results && q ? q.domains.slice(0, q.cursor).flatMap((d) => p.checks[splitDomain(d).label]?.domains.filter((r) => r.domain === d && (results === "all" || r.status === results)) ?? []) : [];
+		return toolJson({
+			...overview(p),
+			search: q ? queue.status(slug, q) : null,
+			results: results ? {
+				total: rows.length,
+				offset,
+				rows: rows.slice(offset, offset + 50)
+			} : void 0,
+			...recoveryWarning(loaded)
+		});
+	}));
+	server.registerTool("discovery_choose", {
+		description: "Record only an explicit user decision on saved labels. Prefer needs a comparison, would_buy needs an exact domain. Pass is neutral. Does not buy, shortlist, or change the brief.",
+		annotations: LOCAL_WRITE,
+		inputSchema: {
+			slug,
+			...Choice.shape
+		}
+	}, async ({ slug, ...choice }) => runStoreTool(async () => {
+		const { result, loaded } = await rt.projectStore.editDiscovery(slug, (p, at) => {
+			p.discovery ??= { choices: [] };
+			const discovery = p.discovery;
+			if ([choice.label, choice.against].some((l) => l !== void 0 && !p.names.some((n) => n.label === l))) throw new StoreError("Use saved labels from this project.");
+			if (choice.label === choice.against || choice.decision === "prefer" && !choice.against) throw new StoreError("Compare two different labels.");
+			if (choice.decision === "would_buy" && !choice.domain) throw new StoreError("Specify the domain the user would buy.");
+			if (choice.domain) {
+				const [exact] = exactDomains(p, [choice.domain]);
+				if (!exact || splitDomain(exact).label !== choice.label) throw new StoreError("Domain must match the chosen label.");
+				choice.domain = exact;
+			}
+			const entry = {
+				...choice,
+				at,
+				briefVersion: p.brief.version
+			};
+			discovery.choices.push(entry);
+			return entry;
+		});
+		return toolJson({
+			recorded: result,
+			...recoveryWarning(loaded)
+		});
+	}));
+	server.registerTool("discovery_expand", {
+		description: "Preview curated single-slot variations or whole drafts, interleaved by family. Removes invalid, excluded and previously saved labels. No writes or lookups. Repeat input with offset for the next page.",
+		annotations: READ_ONLY,
+		inputSchema: {
+			slug,
+			...Expansion.shape
+		}
+	}, async ({ slug, ...input }) => runStoreTool(async () => {
+		const loaded = await rt.projectStore.get(slug);
+		const { ruleset } = await rt.rulesetStore.get(input.rulesetId);
+		return toolJson({
+			...expand(loaded.project, ruleset, input),
+			...recoveryWarning(loaded)
+		});
+	}));
+	server.registerTool("discovery_market", {
+		description: "Screen user-supplied or publicly researched registered-domain listings locally for TLD policy, event time and comparable price. No scraping, bidding or contact.",
+		annotations: READ_ONLY,
+		inputSchema: {
+			slug,
+			...Market.shape
+		}
+	}, async ({ slug, ...input }) => runStoreTool(async () => {
+		const loaded = await rt.projectStore.get(slug);
+		return toolJson({
+			...screenListings(loaded.project, input),
+			...recoveryWarning(loaded)
+		});
+	}));
+	server.registerTool("discovery_search", {
+		description: "Start background availability checks for exact saved labels, or pause, resume or cancel by search id. One current search per project. Read progress via discovery_overview. Quick 30, deep 300, exhaustive 1500 unique domains.",
+		annotations: {
+			readOnlyHint: false,
+			openWorldHint: true,
+			destructiveHint: false,
+			idempotentHint: false
+		},
+		inputSchema: {
+			slug,
+			request: discriminatedUnion("action", [strictObject({
+				action: literal("start"),
+				mode: Mode.default("quick"),
+				domains: array(domain).min(1).max(1500)
+			}), strictObject({
+				action: _enum([
+					"pause",
+					"resume",
+					"cancel"
+				]),
+				id: uuid()
+			})])
+		}
+	}, async ({ slug, request }) => runStoreTool(async () => {
+		const { info, loaded } = await queue.control(slug, request);
+		return toolJson({
+			search: info,
+			...recoveryWarning(loaded)
+		});
+	}));
 }
 // src/tools/project-add-checks.ts
 const EMPTY_OK = /* @__PURE__ */ new Set(["trademark", "competitor"]);
@@ -35465,6 +36057,8 @@ function registerProjectAddNames(server, rt) {
 				label: string().max(63).optional().describe("Domain label if it differs from the name without spaces"),
 				rulesetId: string().min(1).max(40).describe(`Ruleset the name came from, or "${USER_RULESET}" for a name the user supplied`),
 				strategy: _enum(NAME_STYLES).optional(),
+				direction: Direction.optional().describe("Stable idea or customer association for comparing outcomes"),
+				technique: Direction.optional().describe("How this name was constructed"),
 				rationale: nonBlank(500).optional().describe("One line on why the name fits the brief"),
 				scoreParts: ScorePartsSchema.optional().describe("Ratings 0-10: length, say, spell, meaning, uniqueness, price. Leave price out until prices are known.")
 			})).min(1).max(100)
@@ -35543,12 +36137,24 @@ function registerProjectGet(server, rt) {
 	server.registerTool("project_get", {
 		title: "Read a naming project",
 		description: "Read a full project: brief (current version and history), names with ruleset, brief version, score and notes, checks keyed by name label, and shortlist. Also returns paths, including reportFile for report.md. If project.json was damaged, the backup is returned with a warning.",
-		inputSchema: { slug: string().min(1).max(60).describe("Project slug from project_list") },
+		inputSchema: {
+			slug: string().min(1).max(60).describe("Project slug from project_list"),
+			focus: union([literal("shortlist"), array(string().min(1).max(63)).min(1).max(50)]).optional().describe("Read only the shortlist or these exact labels with their checks, omitting brief history and queue data")
+		},
 		annotations: READ_ONLY
-	}, async ({ slug }) => runStoreTool(async () => {
+	}, async ({ slug, focus }) => runStoreTool(async () => {
 		const loaded = await rt.projectStore.get(slug);
+		const p = loaded.project;
+		const labels = new Set(focus === "shortlist" ? p.shortlist : focus);
 		return toolJson({
-			project: loaded.project,
+			project: focus ? {
+				...p,
+				briefHistory: void 0,
+				discovery: void 0,
+				names: p.names.filter((n) => labels.has(n.label)),
+				checks: Object.fromEntries(Object.entries(p.checks).filter(([label]) => labels.has(label)))
+			} : p,
+			...focus ? { focus } : {},
 			paths: loaded.paths,
 			recoveredFromBackup: loaded.recoveredFromBackup,
 			...recoveryWarning(loaded)
@@ -35821,6 +36427,7 @@ const SERVER_INFO = {
 function createServer(rt) {
 	const server = new McpServer(SERVER_INFO);
 	registerCheckDomains(server, rt);
+	registerDiscovery(server, rt);
 	registerPlan2Tools(server, rt);
 	registerPlan3Tools(server, rt);
 	registerPlan4Tools(server, rt);

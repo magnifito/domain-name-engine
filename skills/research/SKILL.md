@@ -10,7 +10,7 @@ Run full checks for every shortlisted name in one project and save the results. 
 ## Inputs
 
 1. If the user did not name a project, call `project_list` and ask which one.
-2. Call `project_get` with the project's `slug`. Read from `project`:
+2. Call `project_get` with the project's `slug` and `focus: "shortlist"` for large projects. Read from `project`:
    - `shortlist` (labels). If it is empty, stop and ask the user to shortlist names first. Find each label's entry in `names[]` for its `name` and `rulesetId`.
    - from `brief.data`: `subject.category`, `audience.countries`, `audience.languages`, `positioning.competitors`, `nameRules.handles`, and `nameRules.overrides.extraTlds`.
 3. Read `nameRules.domainPolicy`. Call `ruleset_get` for each distinct generated-name ruleset; for `rulesetId: "user"`, use the brief's selected rulesets instead. Read the TLD coverage rule below.

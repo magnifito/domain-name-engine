@@ -10,7 +10,7 @@ Review each shortlisted name in each target language of the brief and save the n
 ## Inputs
 
 1. If the user did not name a project, call `project_list` and ask which one.
-2. Call `project_get` with the project's `slug`. Read `project.shortlist` (labels) and find each label's `name` in `project.names[]`. Read the target languages from `project.brief.data.audience.languages` (BCP 47 codes such as `en`, `de`, `pt-BR`) and the target countries from `audience.countries`. Always include English (`en`) as well, because domains and app stores are read in English.
+2. Call `project_get` with the project's `slug` and `focus: "shortlist"` for large projects. Read `project.shortlist` (labels) and find each label's `name` in `project.names[]`. Read the target languages from `project.brief.data.audience.languages` (BCP 47 codes such as `en`, `de`, `pt-BR`) and the target countries from `audience.countries`. Always include English (`en`) as well, because domains and app stores are read in English.
 
 ## For each name and each language
 

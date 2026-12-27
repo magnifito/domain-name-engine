@@ -1,5 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { Direction } from '../discovery/schema.js';
 import { NAME_STYLES, nonBlank, type Weights } from '../rulesets/schema.js';
 import { StoreError } from '../store/errors.js';
 import { ScorePartsSchema, USER_RULESET } from '../store/project-schema.js';
@@ -33,6 +34,10 @@ export function registerProjectAddNames(server: McpServer, rt: StoreRuntime): vo
                   `Ruleset the name came from, or "${USER_RULESET}" for a name the user supplied`,
                 ),
               strategy: z.enum(NAME_STYLES).optional(),
+              direction: Direction.optional().describe(
+                'Stable idea or customer association for comparing outcomes',
+              ),
+              technique: Direction.optional().describe('How this name was constructed'),
               rationale: nonBlank(500)
                 .optional()
                 .describe('One line on why the name fits the brief'),
