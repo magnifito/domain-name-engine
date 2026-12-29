@@ -7,6 +7,12 @@ description: Use when a saved naming project needs new names, more like a favori
 
 The agent creates and judges names; the server stores them and checks domains. A computed score is an agent rating, not independent evidence of brand quality. The goal is a brand worth choosing, not a quota of unregistered domains.
 
+## Select the task
+
+- New names for an existing brief, including “more like this” → continue here. Resolve an ambiguous project before writes or network calls.
+- New project or a lasting constraint change → use `brief` first. Use `find-domain` to coordinate a full search.
+- Existing shortlist only → route to `research`, `language-check` or `report` for the requested evidence. A direct price or availability question needs only the matching lookup. Never start a new round just because a domain was mentioned.
+
 ## Load and calibrate
 
 1. Resolve the saved slug from context or `project_list`. Call `discovery_overview` for the latest brief, preferences, prior outcomes and interrupted work, then `ruleset_get` for the selected rulesets. Use `project_get` for full history or pass `focus` with up to 50 saved labels for targeted notes and checks. Surface recovery warnings. If discovery tools are unavailable, use `project_get` and the small manual path below and disclose any limits.
