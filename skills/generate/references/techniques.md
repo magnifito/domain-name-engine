@@ -56,6 +56,14 @@ Use these as starting points. Select a few that fit the audience and open up dif
 35. **Time window.** Name a moment the product gives back or a deadline it makes uneventful.
 36. **Local expression.** Explore native idiom in a target market. Verify meaning and pronunciation before crossing languages.
 
+## Worked examples
+
+- Bakery preorders. First pass explores freshness. Second pass follows the baker counting reservations before dawn. “First Batch” evokes the morning bake and a place near the front of the queue. It risks implying a delivery promise. Discard it if that promise would mislead.
+- Repair approval. “Your Call” expresses permission and the phone conversation it may replace. If customers hear a telecom product, compare it against the mechanic's direct invitation to inspect the fault. This changes the source of the idea while keeping respect for the driver.
+- Restoring unfinished writing. “Pick up the thread” evokes continuity and mending. Follow the specific image into another field, then try the phrase aloud. Drop a clever overlap if its spelling needs an explanation.
+
+These examples are unchecked. Borrow the reasoning and leave example names out of unrelated projects.
+
 ## Blind review
 
 Read each pooled name in a referral, an invoice and a support email. Guess the product, say the name, spell it back, and identify the biggest risk before revealing the rationale. Compare plausible alternatives in pairs. A striking association that fits the wrong business needs a compelling reason to stay. When reasonable, ask which of two contrasting finalists feels closer and why. Treat this as a user preference only after the user responds.

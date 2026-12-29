@@ -44,16 +44,9 @@ Start from moments specific to this product. Trace one piece of work from the fi
 
 Draft in two passes within the same budget. First capture the intuitive answers. Then put them away. For the second pass, temporarily exclude their main metaphors and the brief's obvious keywords. Find a less obvious detail of the work, such as a tool, a mark on a document, an industry expression or a tiny ritual. Seek a name that means one thing to a practitioner and something broader to a buyer. Keep the product's scope intact.
 
-For example, a bakery's ordering tool can start with freshness and convenience. A baker also counts reservations before dawn to know what goes into the oven. “First Batch” can mean both the morning bake and a customer's place at the front of the queue. Borrow the reasoning, never the vocabulary. If this specific detail could be removed from the brief without changing any second-pass ideas, look again.
-
 For quick searches try 4–6 territories if useful. For deeper work add distinct directions in waves. Separate the brand strategist, copywriter, linguist, lateral thinker and domain specialist perspectives. When independent agents are available and permitted for broad work, give each the same brief, constraints, recent exclusions and a separate technique with its own share of the budget. Keep drafts private until pooling. One coordinator handles project writes and external checks. Otherwise work in separate passes. Evaluate shuffled names as a skeptical buyer without authors, scores, rationales or domain status, then inspect the reasoning.
 
-- Borrow from another field facing the same problem. What object, gesture or rule makes it work there? Translate the mechanism back to this customer. Drop the analogy if it needs a history lesson.
-- Listen for a phrase someone would actually say at the turning point. Try it whole, then compress it without losing its rhythm. When domain wordplay is welcome, let an allowed extension finish the thought and read it aloud.
-- Find a familiar expression that works twice, once literally in this product and once as an emotional payoff. For a tool for rescuing unfinished writing, “pick up the thread” suggests both continuity and the physical act of mending. Follow the image beyond the obvious synonym.
-- Work from sound if the brief invites it. Try a striking rhythm, shared syllable or unexpected word boundary. Check whether a listener could repeat and spell it after one hearing.
-
-Separate what a name suggests from how it is built. Even a compound-only brief can support an everyday idiom, an unexpected concrete pairing and a phrase of action. Keep room for a surprising idea beside the most obvious fit. Use only approaches compatible with the brief.
+Vary the association and construction independently. A phrase-only brief still allows a practitioner expression, an everyday idiom or a concrete instruction. See [worked examples](references/techniques.md) if ideas converge.
 
 Rulesets supply constraints and score weights. Their style weights are starting preferences, not mechanical allocations that override the brief. If the selected rulesets cannot accommodate the requested breadth, adjust them through `brief`; never mislabel a candidate's style to force it through. Seed from situations, benefits, images, relationships, and language outside the product's literal feature list. Do not generate a Cartesian product of generic prefixes and suffixes.
 
