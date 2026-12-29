@@ -32,6 +32,12 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('can reach every packaged generation reference and template from the entry point', async () => {
+    const { inspectGenerate } = await import('../../scripts/check-generate.js');
+    const { fileURLToPath } = await import('node:url');
+    const root = fileURLToPath(new URL('../../../skills/generate/', import.meta.url));
+    expect(await inspectGenerate(root)).toBeGreaterThan(1);
+  });
   it('rejects a mixed-suffix wave atomically before an allowed retry', async () => {
     const { call, close, checkDomains } = await fixture();
     try {
