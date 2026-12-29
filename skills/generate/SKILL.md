@@ -1,6 +1,6 @@
 ---
 name: generate
-description: Use when a saved naming project needs fresh ideas, variations on a favorite, taste comparisons, creative-only drafts, or quick, deep and exhaustive domain searches.
+description: Use when a saved naming project needs new names, more like a favorite, preference comparisons or creative-only drafts. For a new brief use brief, for an end-to-end search use find-domain. Skip standalone domain lookups and finalist reports.
 ---
 
 # Generate
