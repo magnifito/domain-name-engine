@@ -21143,9 +21143,13 @@ function slugify(title) {
 	if (!slug) return "project";
 	return isReservedDeviceName(slug) ? `${slug}-project` : slug;
 }
+/** Normalize both label fragments in the brief and whole display names. */
+function compactName(name) {
+	return stripMarks(name).replace(/[\s_'’]+/g, "");
+}
 /** Domain label for a display name: "Blue Fern" -> "bluefern". Throws ValidationError. */
 function nameLabel(name) {
-	return normalizeLabel(stripMarks(name).replace(/[\s_'’]+/g, ""));
+	return normalizeLabel(compactName(name));
 }
 // src/discovery/schema.ts
 const budgets = {
@@ -35485,7 +35489,7 @@ function expand(p, r, input) {
 	const overrides = nameRules.overrides;
 	const min = overrides?.minLength ?? r.length.min;
 	const max = overrides?.maxLength ?? r.length.max;
-	const compact = (s) => s.toLowerCase().replace(/[\s_'’]+/gu, "");
+	const compact = (s) => compactName(s).toLowerCase();
 	const banned = [
 		...r.filters.bannedWords,
 		...r.filters.bannedPairs,

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { nonBlank, type Ruleset, RulesetIdSchema } from '../rulesets/schema.js';
 import { StoreError } from '../store/errors.js';
-import { nameLabel } from '../store/names.js';
+import { compactName, nameLabel } from '../store/names.js';
 import type { Project } from '../store/project-schema.js';
 import { budgets, Direction, Mode } from './schema.js';
 
@@ -32,7 +32,7 @@ export function expand(p: Project, r: Ruleset, input: z.infer<typeof Expansion>)
   const overrides = nameRules.overrides;
   const min = overrides?.minLength ?? r.length.min;
   const max = overrides?.maxLength ?? r.length.max;
-  const compact = (s: string) => s.toLowerCase().replace(/[\s_'’]+/gu, '');
+  const compact = (s: string) => compactName(s).toLowerCase();
   const banned = [
     ...r.filters.bannedWords,
     ...r.filters.bannedPairs,

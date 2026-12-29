@@ -32,6 +32,32 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('compares accented required and banned words in the same form as candidate labels', async () => {
+    const { call, close } = await fixture();
+    try {
+      const brief = await loadBrief();
+      brief.nameRules.overrides = { include: ['Café'], ban: ['Crème'] };
+      expect((await call('project_update_brief', { brief })).isError).toBe(false);
+      const result = await call('discovery_expand', {
+        rulesetId: 'compound',
+        families: [
+          {
+            direction: 'breakfast',
+            technique: 'phrase',
+            pattern: '*',
+            words: ['Café Club', 'Cafe Club', 'Creme Cafe', 'Café Crème', 'Tea Club'],
+          },
+        ],
+      });
+      expect(result.data).toMatchObject({
+        eligible: 1,
+        drafts: [{ label: 'cafeclub' }],
+        skipped: { filtered: 3, duplicate: 1 },
+      });
+    } finally {
+      await close();
+    }
+  });
   it('routes evidence by exact label when another display name shadows it', async () => {
     const { call, close } = await fixture();
     try {
