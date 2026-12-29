@@ -11,6 +11,20 @@
 
 Make one ordered set of permitted full domains per wave. Count new pairs after deduplication. `check_domains` checks the Cartesian product of its arrays. Group only labels with identical suffix lists. For one label restricted to .com and another restricted to .co.uk, make separate calls. Bound each call by 100 names, 30 suffixes and 200 pairs. For example, 75 names with three suffixes require two calls of at most 66 names each. Keep multi-label suffixes intact. Store each check against the originating saved label, including an allowed affix lookup.
 
+## Decide whether to run
+
+Read the current job before starting. Confirm its project, brief version and intended scope. If scope is unclear, inspect `project_get` for `project.discovery.queue.domains` and the saved cursor. Only one server should write this project.
+
+| Current state | Action |
+| --- | --- |
+| Missing, complete or cancelled | Reuse relevant saved checks. Start only remaining permitted work. |
+| Running | Observe progress. Never start a duplicate. Stop submitting checks when asked to pause or cancel. |
+| Interrupted | Verify that another process is not still working. Resume the matching ID from the saved cursor only when continuing that search. |
+| Paused | Respect an intentional stop. Diagnose an error pause and follow the user's continuation request. |
+| Different brief version or changed policy | Do not resume. Cancel superseded work only when authorized to replace it. Recompute the permitted pairs from the new brief. |
+
+Progress is durable only at the last committed checkpoint. Fast groups can share a checkpoint. An unfinished group may be retried after interruption. Check stored results before counting progress and never add repeated rows to the number of unique domains.
+
 ## Check and resume
 
 1. Apply [TLD coverage for a name](tlds.md). Count each unique full domain against the remaining search budget. For a sample, check a few strong names per direction. For the next wave, omit previously checked domains unless evidence needs a refresh. Send exact domains of saved labels only. Use the small manual path for allowed affixes.
