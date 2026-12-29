@@ -32,6 +32,27 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('rejects broken, unlinked and escaping local resources and tolerates cycles', async () => {
+    const { inspectGenerate } = await import('../../scripts/check-generate.js');
+    const { mkdir, writeFile } = await import('node:fs/promises');
+    const home = await mkdtemp(join(tmpdir(), 'generate-validator-'));
+    const root = join(home, 'generate');
+    try {
+      await mkdir(root);
+      const entry = join(root, 'SKILL.md');
+      await writeFile(entry, '[reference](guide.md)');
+      await expect(inspectGenerate(root)).rejects.toMatchObject({ code: 'ENOENT' });
+      await writeFile(join(root, 'guide.md'), '[back](SKILL.md)');
+      expect(await inspectGenerate(root)).toBe(2);
+      await writeFile(join(root, 'unused.md'), 'orphan');
+      await expect(inspectGenerate(root)).rejects.toThrow('Unlinked');
+      await writeFile(join(home, 'external.md'), 'external');
+      await writeFile(entry, '[outside](../external.md)');
+      await expect(inspectGenerate(root)).rejects.toThrow('Outside');
+    } finally {
+      await rm(home, { recursive: true, force: true });
+    }
+  });
   it('can reach every packaged generation reference and template from the entry point', async () => {
     const { inspectGenerate } = await import('../../scripts/check-generate.js');
     const { fileURLToPath } = await import('node:url');
