@@ -37,9 +37,9 @@ First apply `brief.nameRules.domainPolicy`: if `tlds` is set, use only that list
 Both `generate` and `research` build the TLD list for a name this way. Build the ordered list for the name's ruleset and brief:
 
 1. If the ruleset's `tlds.countryFirst` is true and the brief's `audience.countries` is not empty, start with the ccTLD of the first country (lowercase country code; `GB` uses `uk`).
-2. Add `com` if it is not in the list yet.
-3. Add every TLD of the ruleset's `tlds.order`.
-4. Add every TLD of the brief's `nameRules.overrides.extraTlds`.
-5. Remove duplicates, keeping the first position.
+2. For `tlds.com: "must"`, add `com` next. For `"nice"`, retain its position in `tlds.order` or append it after that order if absent. For `"none"`, omit it from the ruleset defaults.
+3. Add `tlds.order` in order, applying step 2.
+4. Append explicit `nameRules.overrides.extraTlds`. These project choices can add back an extension excluded by a default.
+5. For a supplied name, concatenate the selected rulesets' lists in brief order. Deduplicate keeping the first occurrence. If nothing remains, resolve coverage through the brief before checking.
 
 The primary TLDs are the first entry and `com` only when `com` is in the allowed list. Affixed variants require `domainPolicy.allowAffixes: true`. Registered-domain profiles require `domainPolicy.includeRegistered: true`. Both default to false, including for older briefs. A direct user request to investigate a specific registered domain remains supported.
