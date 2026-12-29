@@ -26,7 +26,7 @@ Use feedback to separate what to preserve from what is still open. “I like the
 
 ## Pick a budget
 
-Use quick by default. Choose deep for an explicitly broad search and exhaustive for requested maximum coverage. Smaller user limits win. Treat directions, drafts and checks as planning ceilings across the entire request, including samples, extensions and follow-up batches. Track actual counts. Shortlist sizes are defaults. A user's requested count takes priority when enough names qualify. Never fill a budget with weak ideas.
+Default to quick. Use deep for explicitly broad work and exhaustive for maximum coverage. Apply the smaller of the selected mode and any user ceiling separately to directions, drafts and unique domains. Count across all agents and waves. An explicit finalist count overrides the suggested list size only. Explain a shortfall instead of padding the results.
 
 | Mode | Directions | Raw drafts | Unique domains | Recommended |
 | --- | ---: | ---: | ---: | ---: |
