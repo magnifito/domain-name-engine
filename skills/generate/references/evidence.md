@@ -14,4 +14,12 @@ Start with the exact label and suffix permitted by the current brief. Match by `
 
 A provider's participation in `liveRegistrars` and an explicit `available` verdict establish a live availability response. The price source describes the price. A null verdict, missing timestamp or an estimate alone cannot establish a current confirmed offer. Preserve cache timestamps, including during retries.
 
+## Price limits
+
+Evaluate the requested period and currency before comparing offers. Keep first-year and renewal from the same registrar together with the exact price label. Keep a missing amount unknown, including a missing premium flag. Zero is a value. Include material provider notes. Never combine one registrar's availability with another's price.
+
+- A first-year cap applies to first-year cost. A separate renewal cap requires a known renewal in the requested currency.
+- A hard cap excludes unverified, over-budget or incomparable amounts from the qualifying list. Give the reason separately when helpful.
+- Do not silently convert currencies, treat a transfer fee as renewal, infer a premium renewal from a table or include a marketplace bid as an acquisition price.
+
 When saving evidence, use `project_add_notes` with kind `registrar`, one entry per offer. Include the label, domain, registrar, top-level mode, availability, premium flag, price source, exact price label, original time and material limitations. Never save a quote as a registry check.
