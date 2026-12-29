@@ -357,7 +357,15 @@ export class ProjectStore {
               );
             }
           }
-          checks.domains = mergeBy(checks.domains, incoming, (c) => c.domain);
+          // A cached result or delayed wave can arrive after a newer check.
+          const byDomain = new Map(checks.domains.map((row) => [row.domain, row]));
+          for (const row of incoming) {
+            const previous = byDomain.get(row.domain);
+            if (!previous || Date.parse(row.checkedAt) >= Date.parse(previous.checkedAt)) {
+              byDomain.set(row.domain, row);
+            }
+          }
+          checks.domains = [...byDomain.values()];
           return { name: entry.label, kind: batch.kind, stored: checks.domains.length };
         }
         const incoming = parseOrThrow(

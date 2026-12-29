@@ -1,5 +1,7 @@
 # Offer decisions
 
+When checks arrive out of order, use the newest observation for the same exact domain. Compare timestamps as instants, including timezone offsets. A newer unresolved result prevents treating an old lead as current. Resolve conflicting sources before claiming availability.
+
 Start with the exact label and suffix permitted by the current brief. Match by `quotes[].domain` and registrar, never by response position. Check each row separately, including in top-level `mode: "live"` responses. A live response may contain fallback table prices from another registrar.
 
 | Evidence | Decision |

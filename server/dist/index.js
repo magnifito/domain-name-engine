@@ -21553,7 +21553,12 @@ var ProjectStore = class {
 				if (batch.kind === "domain") {
 					const incoming = parseOrThrow(array(DomainCheckSchema), batch.results, `Invalid domain results for "${batch.name}"`);
 					for (const check of incoming) if (!(check.domain.toLowerCase().split(".")[0] ?? "").includes(entry.label)) throw new StoreError(`"${check.domain}" does not belong to "${entry.name}"; its first label must contain "${entry.label}".`);
-					checks.domains = mergeBy(checks.domains, incoming, (c) => c.domain);
+					const byDomain = new Map(checks.domains.map((row) => [row.domain, row]));
+					for (const row of incoming) {
+						const previous = byDomain.get(row.domain);
+						if (!previous || Date.parse(row.checkedAt) >= Date.parse(previous.checkedAt)) byDomain.set(row.domain, row);
+					}
+					checks.domains = [...byDomain.values()];
 					return {
 						name: entry.label,
 						kind: batch.kind,

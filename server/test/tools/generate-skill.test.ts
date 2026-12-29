@@ -32,6 +32,38 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('preserves newer evidence across delayed waves and mixed time offsets', async () => {
+    const { call, close } = await fixture();
+    try {
+      await call('project_add_names', { names: [{ name: 'Home Table', rulesetId: 'compound' }] });
+      const current = {
+        domain: 'hometable.com',
+        status: 'registered',
+        confidence: 'high',
+        source: 'rdap',
+        checkedAt: '2026-02-01T09:00:00Z',
+      };
+      const old = {
+        ...current,
+        status: 'likely_available',
+        checkedAt: '2026-02-01T10:00:00+02:00',
+      };
+      const save = (results: unknown[]) =>
+        call('project_add_checks', { checks: [{ name: 'hometable', kind: 'domain', results }] });
+      expect((await save([current, old])).isError).toBe(false);
+      expect((await save([old])).isError).toBe(false);
+      expect((await call('project_get')).data).toMatchObject({
+        project: { checks: { hometable: { domains: [current] } } },
+      });
+      const later = { ...old, checkedAt: '2026-02-01T12:00:00+02:00' };
+      await save([later]);
+      expect((await call('project_get')).data).toMatchObject({
+        project: { checks: { hometable: { domains: [later] } } },
+      });
+    } finally {
+      await close();
+    }
+  });
   it('checks the approved bare label once when the suffix completes the brand', async () => {
     const { call, close, checkDomains } = await fixture();
     try {
