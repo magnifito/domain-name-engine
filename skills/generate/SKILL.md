@@ -13,6 +13,8 @@ The agent creates and judges names; the server stores them and checks domains. A
 - New project or a lasting constraint change → use `brief` first. Use `find-domain` to coordinate a full search.
 - Existing shortlist only → route to `research`, `language-check` or `report` for the requested evidence. A direct price or availability question needs only the matching lookup. Never start a new round just because a domain was mentioned.
 
+If the user requests no saving, omit every project mutation, including feedback, shortlist changes and background jobs. Read saved context as needed. Use direct lookups only when checks are requested or expected and external access is allowed. Disclose that direct lookups can populate the engine cache.
+
 ## Load and calibrate
 
 1. Resolve the saved slug from context or `project_list`. Call `discovery_overview` for the latest brief, preferences, prior outcomes and interrupted work, then `ruleset_get` for the selected rulesets. Use `project_get` for full history or pass `focus` with up to 50 saved labels for targeted notes and checks. Surface recovery warnings. If discovery tools are unavailable, use `project_get` and the small manual path below and disclose any limits.
