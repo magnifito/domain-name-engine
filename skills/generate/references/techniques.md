@@ -41,7 +41,7 @@ Use these as starting points. Select a few that fit the audience and open up dif
 ## Domain specialist · make the address memorable
 
 25. **Spoken address.** Say the whole URL in a referral. Prefer one natural breath and an unmistakable spelling.
-26. **Extension completes a phrase.** Work backwards from an allowed extension that is also a word. Avoid detours through forbidden extensions.
+26. **Extension completes a phrase.** Work backwards from an allowed extension that is also a word. Follow the [phrase domain checks](tlds.md#phrase-domains) before saving.
 27. **Word split.** Use a permitted suffix to finish a real word. Check that the part before the dot remains intelligible and the email address works.
 28. **One extra beat.** Replace a crowded short root with a more specific two-syllable word. Compare recall instead of choosing by length alone.
 29. **Unusual real phrase.** Mine expressions practitioners recognize but generic brand generators would rarely pair. Check for existing products.

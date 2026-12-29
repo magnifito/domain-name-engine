@@ -25,6 +25,12 @@ Use this when choosing TLDs and explaining them to the user. It has no prices: p
 - Spam filters and security tools flag several low-cost TLDs more often. That can hurt email delivery and trust. The `report` step shows each TLD's reputation note.
 - Not every registrar sells every TLD.
 
+## Phrase domains
+
+When a permitted extension finishes a phrase or a word, judge the full spoken address first. A listener should know where the dot goes without seeing a logo. Test whether someone might repeat the final word or add .com. Prefer a different idea if the split needs a spelling lesson.
+
+For example, “Meet Here” could use `meet.here` only if that suffix and spelling are allowed. This example is unchecked. Store the display name as `Meet Here` and the approved label as `meet`. Check the pair once. Never submit the full domain as a label, append the suffix twice or silently substitute `meethere.com`. Test length and filters on the actual label and exclusions on the complete phrase. If the short label conflicts with the ruleset, resolve it before saving. For exact .com requests, keep the full brand on the left of the dot.
+
 ## Status words
 
 - `likely_available` from `check_domains` is preliminary: RDAP or WHOIS reported no registration, with no contradictory DNS nameserver result. DNS may be unavailable; absence of DNS alone never establishes availability. Cite the actual source, confidence, and `checkedAt`. These sources cannot see every premium or reserved name; only a live registrar result can confirm purchase availability at check time.

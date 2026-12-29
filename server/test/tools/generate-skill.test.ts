@@ -32,6 +32,45 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('checks the approved bare label once when the suffix completes the brand', async () => {
+    const { call, close, checkDomains } = await fixture();
+    try {
+      const brief = await loadBrief();
+      brief.nameRules.domainPolicy = { tlds: ['here'] };
+      expect((await call('project_update_brief', { brief })).isError).toBe(false);
+      expect(
+        (
+          await call('project_add_names', {
+            names: [{ name: 'Meet Here', label: 'meet', rulesetId: 'user' }],
+          })
+        ).data,
+      ).toMatchObject({ added: [{ name: 'Meet Here', label: 'meet' }] });
+      checkDomains.mockResolvedValue([
+        {
+          domain: 'meet.here',
+          status: 'registered',
+          confidence: 'high',
+          source: 'rdap',
+          checkedAt: '2026-01-01T10:00:00Z',
+        },
+      ]);
+      expect(
+        (await call('discovery_search', { request: { action: 'start', domains: ['meet.here'] } }))
+          .isError,
+      ).toBe(false);
+      await vi.waitFor(async () =>
+        expect((await call('discovery_overview')).data).toMatchObject({
+          search: { state: 'complete' },
+        }),
+      );
+      expect(checkDomains).toHaveBeenCalledExactlyOnceWith(['meet.here']);
+      expect((await call('project_get', { focus: ['meet'] })).data).toMatchObject({
+        project: { checks: { meet: { domains: [{ domain: 'meet.here', status: 'registered' }] } } },
+      });
+    } finally {
+      await close();
+    }
+  });
   it('does not recycle a saved display name under its default spelling', async () => {
     const { call, close } = await fixture();
     try {
