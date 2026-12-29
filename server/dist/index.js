@@ -35498,6 +35498,7 @@ function expand(p, r, input) {
 	].map(compact).filter(Boolean);
 	const required = (overrides?.include ?? []).map(compact);
 	const known = new Set(p.names.map((n) => n.label));
+	for (const entry of p.names) known.add(compact(entry.name));
 	const seen = /* @__PURE__ */ new Set();
 	const skipped = {
 		invalid: 0,

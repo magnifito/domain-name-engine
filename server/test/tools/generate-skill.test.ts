@@ -32,6 +32,35 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('does not recycle a saved display name under its default spelling', async () => {
+    const { call, close } = await fixture();
+    try {
+      expect(
+        (
+          await call('project_add_names', {
+            names: [{ name: 'Café Club', label: 'ourcafe', rulesetId: 'user' }],
+          })
+        ).isError,
+      ).toBe(false);
+      const result = await call('discovery_expand', {
+        rulesetId: 'compound',
+        families: [
+          {
+            direction: 'breakfast',
+            technique: 'phrase',
+            pattern: '*',
+            words: ['Cafe Club', 'CaféClub', 'Our Cafe', 'Toast Club'],
+          },
+        ],
+      });
+      expect(result.data).toMatchObject({
+        skipped: { existing: 3 },
+        drafts: [{ label: 'toastclub' }],
+      });
+    } finally {
+      await close();
+    }
+  });
   it('compares accented required and banned words in the same form as candidate labels', async () => {
     const { call, close } = await fixture();
     try {

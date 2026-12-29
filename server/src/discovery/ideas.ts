@@ -43,6 +43,8 @@ export function expand(p: Project, r: Ruleset, input: z.infer<typeof Expansion>)
     .filter(Boolean);
   const required = (overrides?.include ?? []).map(compact);
   const known = new Set(p.names.map((n) => n.label));
+  // A custom address still represents an idea the user has already seen.
+  for (const entry of p.names) known.add(compact(entry.name));
   const seen = new Set<string>();
   const skipped = { invalid: 0, filtered: 0, existing: 0, duplicate: 0 };
   const drafts = [];
