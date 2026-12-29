@@ -302,15 +302,24 @@ describe('discovery tools', () => {
     'enforces the %s limit and completes the full synthetic queue',
     async (mode) => {
       const count = budgets[mode].checks;
-      const { queue, slug, domains, check, job } = await setup(count + 1);
+      const { queue, slug, domains, check, job, store, get } = await setup(count + 1);
+      const save = store.addChecks.bind(store);
+      let complete = false;
+      vi.spyOn(store, 'addChecks').mockImplementation(async (...args) => {
+        const saved = await save(...args);
+        complete = saved.loaded.project.discovery?.queue?.state === 'complete';
+        return saved;
+      });
       await expect(queue.control(slug, { action: 'start', mode, domains })).rejects.toThrow(
         'budget',
       );
       await queue.control(slug, { action: 'start', mode, domains: domains.slice(0, count) });
-      await vi.waitFor(async () => expect((await job())?.state).toBe('complete'), {
+      await vi.waitFor(() => expect(complete).toBe(true), {
         timeout: 30000,
         interval: 100,
       });
+      expect(await job()).toMatchObject({ state: 'complete', cursor: count });
+      expect(Object.keys((await get()).checks)).toHaveLength(count);
       expect(check.mock.calls.flatMap(([d]) => d)).toEqual(domains.slice(0, count));
     },
     35000,
