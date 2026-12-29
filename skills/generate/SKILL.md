@@ -34,7 +34,7 @@ Default to quick. Use deep for explicitly broad work and exhaustive for maximum 
 | Deep | 20 | 1,000 | 300 | up to 10 |
 | Exhaustive | 40 | 5,000 | 1,500 | up to 25 |
 
-Read [creative techniques](references/techniques.md) for a fresh round. For large searches, background checks, listing research or recovery, use [search operations](references/discovery.md). Respect the user's requested count within the available quality and check budget.
+For multi-wave searches use the [private worksheet](templates/review.md) to track actual scope, evidence and remaining budget. Read [creative techniques](references/techniques.md) for a fresh round. For large searches, background checks, listing research or recovery, use [search operations](references/discovery.md). Respect the user's requested count within the available quality and check budget.
 
 ## Explore different ideas
 
