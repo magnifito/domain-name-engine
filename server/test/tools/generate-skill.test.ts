@@ -32,6 +32,36 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('rejects a mixed-suffix wave atomically before an allowed retry', async () => {
+    const { call, close, checkDomains } = await fixture();
+    try {
+      await call('project_add_names', { names: [{ name: 'Home Table', rulesetId: 'compound' }] });
+      const start = (domains: string[]) =>
+        call('discovery_search', { request: { action: 'start', domains, mode: 'quick' } });
+      expect((await start(['hometable.com', 'hometable.io'])).isError).toBe(true);
+      expect(checkDomains).not.toHaveBeenCalled();
+      expect((await call('discovery_overview')).data).toMatchObject({ search: null });
+      checkDomains.mockResolvedValue([
+        {
+          domain: 'hometable.com',
+          status: 'registered',
+          confidence: 'high',
+          source: 'rdap',
+          checkedAt: '2026-01-01T10:00:00Z',
+        },
+      ]);
+      expect((await start(['hometable.com', 'HOMETABLE.COM'])).isError).toBe(false);
+      await vi.waitFor(async () =>
+        expect((await call('discovery_overview', { results: 'registered' })).data).toMatchObject({
+          search: { state: 'complete', total: 1 },
+          results: { total: 1 },
+        }),
+      );
+      expect(checkDomains).toHaveBeenCalledExactlyOnceWith(['hometable.com']);
+    } finally {
+      await close();
+    }
+  });
   it('distinguishes local table prices from live availability', async () => {
     const { createRuntime } = await import('../../src/runtime.js');
     const home = await mkdtemp(join(tmpdir(), 'generate-quote-'));
