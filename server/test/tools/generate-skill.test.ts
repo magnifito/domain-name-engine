@@ -32,6 +32,29 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('keeps all advertised generation budgets aligned with the actual server', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const { budgets } = await import('../../src/discovery/schema.js');
+    const instructions = await readFile(
+      new URL('../../../skills/generate/SKILL.md', import.meta.url),
+      'utf8',
+    );
+    const actual: Record<string, unknown> = {};
+    for (const row of instructions.split('\n')) {
+      const cells = row
+        .split('|')
+        .slice(1, -1)
+        .map((value) => value.trim().toLowerCase());
+      const [mode, ...values] = cells;
+      if (!mode || !Object.hasOwn(budgets, mode)) continue;
+      expect(Object.hasOwn(actual, mode)).toBe(false);
+      const [directions, drafts, checks, finalists] = values.map((value) =>
+        Number(value.replaceAll(',', '').replace(/^up to /u, '')),
+      );
+      actual[mode] = { directions, drafts, checks, finalists };
+    }
+    expect(actual).toEqual(budgets);
+  });
   it('rejects broken, unlinked and escaping local resources and tolerates cycles', async () => {
     const { inspectGenerate } = await import('../../scripts/check-generate.js');
     const { mkdir, writeFile } = await import('node:fs/promises');
