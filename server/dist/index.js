@@ -7930,7 +7930,7 @@ function readEnv(env, name) {
 	return readOne(env, `USER_CONFIG_${name}`) ?? readOne(env, name);
 }
 // src/config.ts
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const REPO_URL = "https://github.com/magnifito/domain-name-engine";
 const USER_AGENT = `domain-name-engine/${VERSION} (+${REPO_URL})`;
 function engineHome(env = process.env) {
@@ -21553,10 +21553,14 @@ var ProjectStore = class {
 				if (batch.kind === "domain") {
 					const incoming = parseOrThrow(array(DomainCheckSchema), batch.results, `Invalid domain results for "${batch.name}"`);
 					for (const check of incoming) if (!(check.domain.toLowerCase().split(".")[0] ?? "").includes(entry.label)) throw new StoreError(`"${check.domain}" does not belong to "${entry.name}"; its first label must contain "${entry.label}".`);
-					const byDomain = new Map(checks.domains.map((row) => [row.domain, row]));
-					for (const row of incoming) {
-						const previous = byDomain.get(row.domain);
-						if (!previous || Date.parse(row.checkedAt) >= Date.parse(previous.checkedAt)) byDomain.set(row.domain, row);
+					const byDomain = /* @__PURE__ */ new Map();
+					for (const row of [...checks.domains, ...incoming]) {
+						const domain = row.domain.toLowerCase().replace(/\.$/u, "");
+						const previous = byDomain.get(domain);
+						if (!previous || Date.parse(row.checkedAt) >= Date.parse(previous.checkedAt)) byDomain.set(domain, {
+							...row,
+							domain
+						});
 					}
 					checks.domains = [...byDomain.values()];
 					return {

@@ -358,11 +358,13 @@ export class ProjectStore {
             }
           }
           // A cached result or delayed wave can arrive after a newer check.
-          const byDomain = new Map(checks.domains.map((row) => [row.domain, row]));
-          for (const row of incoming) {
-            const previous = byDomain.get(row.domain);
+          const byDomain = new Map<string, (typeof incoming)[number]>();
+          for (const row of [...checks.domains, ...incoming]) {
+            // Fold existing rows too, including fully qualified names with a root dot.
+            const domain = row.domain.toLowerCase().replace(/\.$/u, '');
+            const previous = byDomain.get(domain);
             if (!previous || Date.parse(row.checkedAt) >= Date.parse(previous.checkedAt)) {
-              byDomain.set(row.domain, row);
+              byDomain.set(domain, { ...row, domain });
             }
           }
           checks.domains = [...byDomain.values()];

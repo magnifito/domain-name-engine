@@ -52,11 +52,12 @@ describe('generation workflow', () => {
         call('project_add_checks', { checks: [{ name: 'hometable', kind: 'domain', results }] });
       expect((await save([current, old])).isError).toBe(false);
       expect((await save([old])).isError).toBe(false);
+      expect((await save([{ ...old, domain: 'HomeTable.COM.' }])).isError).toBe(false);
       expect((await call('project_get')).data).toMatchObject({
         project: { checks: { hometable: { domains: [current] } } },
       });
       const later = { ...old, checkedAt: '2026-02-01T12:00:00+02:00' };
-      await save([later]);
+      await save([{ ...later, domain: 'HomeTable.com' }]);
       expect((await call('project_get')).data).toMatchObject({
         project: { checks: { hometable: { domains: [later] } } },
       });
