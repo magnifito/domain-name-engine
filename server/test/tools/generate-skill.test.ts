@@ -32,6 +32,50 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('uses the saved spelling and avoids duplicating a second display form', async () => {
+    const { call, close } = await fixture();
+    try {
+      const answer = await call('project_add_names', {
+        names: [
+          { name: 'Home Table', label: 'ourtable', rulesetId: 'compound' },
+          { name: 'Our Table', rulesetId: 'compound' },
+        ],
+      });
+      expect(answer.data).toMatchObject({
+        added: [{ name: 'Home Table', label: 'ourtable' }],
+        skipped: [{ name: 'Our Table' }],
+      });
+      expect(
+        (
+          await call('project_add_checks', {
+            checks: [
+              {
+                name: 'ourtable',
+                kind: 'domain',
+                results: [
+                  {
+                    domain: 'ourtable.com',
+                    status: 'unknown',
+                    checkedAt: '2026-01-01T10:00:00Z',
+                    confidence: 'low',
+                    source: 'none',
+                  },
+                ],
+              },
+            ],
+          })
+        ).isError,
+      ).toBe(false);
+      expect((await call('project_get', { focus: ['ourtable'] })).data).toMatchObject({
+        project: {
+          names: [{ name: 'Home Table' }],
+          checks: { ourtable: { domains: [{ status: 'unknown' }] } },
+        },
+      });
+    } finally {
+      await close();
+    }
+  });
   it('records a comparison without rejecting the runner-up or inferring purchase intent', async () => {
     const { call, close, checkDomains } = await fixture();
     try {
