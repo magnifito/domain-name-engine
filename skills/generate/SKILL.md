@@ -82,7 +82,7 @@ For explicit creative-only work, save survivors and editorial notes unless the u
 3. Start with a small availability sample of editorial survivors across several territories, usually 2-3 per promising territory. These are part of the normal batch, not additional checks: reuse their results. Then check further strong survivors, within the remaining domain budget. This discovers crowded directions before spending the whole search there. Build coverage using **TLD coverage for a name** in [references/tlds.md](references/tlds.md). For the quick pass, use the first two allowed TLDs, plus `com` only when permitted and required. Exact `.com` means only `<label>.com`; no alternative extensions or affix rescues. Affixes are checked only when `domainPolicy.allowAffixes` is explicitly true, using the ruleset's permitted variants.
 4. For deep, exhaustive or slow checks use `discovery_search` and `discovery_overview` as described in [search operations](references/discovery.md). Those results persist automatically. Group direct calls by identical allowed suffix sets to avoid unintended pairs. For small manual or permitted affix batches, call `check_domains` with at most 100 names, 30 TLDs, and 200 domains per call. Save the exact results through `project_add_checks`, kind `domain`, including failed candidates for deduplication and traceability.
 5. Keep registered domains out of the recommendations unless `domainPolicy.includeRegistered` is explicitly true. An `unknown` result does not pass the availability filter. If live checking fails altogether, say so; only show unchecked ideas when the user asks for them.
-6. For the strongest eligible finalists, call `registrar_quote` (at most 20 domains) before recommending them. `availability: unavailable` from a live registrar excludes that offer; conflicting registrar results need resolution before a confident recommendation. An unknown or table-only result never confirms purchase availability. Record exact quote evidence as `project_add_notes`, kind `registrar`, with domain, registrar, mode, availability, premium flag, source/price label, and `checkedAt`. The final `report` refreshes quotes.
+6. For finalists, call `registrar_quote` with up to 20 exact domains per call. Follow [offer decisions](references/evidence.md) before ranking or quoting a price. Keep the registrar response separate from registry checks. The final `report` refreshes quotes.
 
 ## Expand, compare, stop
 
@@ -106,7 +106,7 @@ Follow an explicit response format first. For creative-only, names-only requests
 - Main weakness or ambiguity.
 - Domain evidence: source, original check date/time, and remaining uncertainty.
 
-Distinguish "no registry registration record found" (the RDAP/WHOIS signal), "likely available" (the preliminary `check_domains` verdict), and "registrar-confirmed purchase availability" (only a live registrar's `available` result). DNS absence alone proves none of these. Do not replace a cached result's timestamp with today's date. Premium/reserved names can evade registry checks. Domain evidence is separate from trademark and existing-brand research.
+Distinguish registry no-record evidence, preliminary `likely_available` and live registrar availability. Give original check times. These checks do not establish trademark clearance.
 
 If mentioning a price, use `registrar_quote`'s exact price label and show first-year and renewal together; unknown stays unknown. Otherwise leave detailed price comparisons for `report`.
 
