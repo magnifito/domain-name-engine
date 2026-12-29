@@ -71,7 +71,7 @@ Rate survivors 0-10 for `length`, `say`, `spell`, `meaning`, and `uniqueness`; l
 
 ## Save and check
 
-For an explicitly creative-only request, skip availability checks and quotes. Label ideas unchecked unless the user explicitly requested bare names with no checks, make no availability claims, and omit domain evidence in the presentation. Save survivors and editorial notes as usual, then go directly to comparison and presentation.
+For explicit creative-only work, save survivors and editorial notes unless the user requested no writes. Skip steps 3–6, external research and all claims about availability. Return bare names when explicitly requested. Otherwise mark the batch unchecked once. A request for available names in a compact format still requires evidence.
 
 1. Save editorial survivors with `project_add_names` (at most 100 per call): `name`, `rulesetId`, `strategy` (a supported style), `direction` (stable customer association), `technique` (construction), `rationale`, and `scoreParts`. The rationale records territory and association. For user-supplied names use `rulesetId: "user"`. Send `label` only when it differs from the display name without spaces and the user accepts that spelling.
 2. Use `project_add_notes`, kind `editorial`, to save the main weakness and why the name passed. This keeps judgment available when resuming, even when a domain fails.
