@@ -12,7 +12,7 @@ Start with the exact label and suffix permitted by the current brief. Match by `
 | Live registrar says available | Cite the exact registrar and original time for that offer. If live answers conflict, hold it out of confirmed recommendations pending a fresh resolution. |
 | No registrar quote returned | Report the gap. A previously checked preliminary lead can remain preliminary only if the user accepts that level of evidence. |
 
-A provider's participation in `liveRegistrars` and an explicit `available` verdict establish a live availability response. The price source describes the price. A null verdict, missing timestamp or an estimate alone cannot establish a current confirmed offer. Preserve cache timestamps, including during retries.
+A provider's participation in `liveRegistrars` and an explicit `available` verdict establish a live availability response. A null verdict or an estimate alone cannot confirm availability. When `priceSource` is `table` or `none`, the row can retain the table's `checkedAt` even with a live availability response. Do not attribute that date to the availability check. If its independent timestamp is absent, mark the live verdict undated, hold it out of time-confirmed offers and preserve the table date only for its price. Keep original cache times during retries.
 
 ## Price limits
 
