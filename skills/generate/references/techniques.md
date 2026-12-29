@@ -72,6 +72,12 @@ Return each idea with its association, construction, brief connection and strong
 
 These examples are unchecked. Borrow the reasoning and leave example names out of unrelated projects.
 
+## When the names all sound alike
+
+Write a one-line customer promise for each possible finalist and cover up the names. If swapping explanations leaves them equally convincing, choose the clearest expression and seek a new observation. Switching “crew” to “guild” or “team” usually keeps the same mechanism. Try moving from the people doing the work to the handoff the customer no longer has to chase.
+
+For a required root, hold it constant. Compare the remaining sound and meaning. For “more like this,” preserve the trait the user named and vary everything else first. Never exclude the very words a user explicitly wants. Keep temporary exclusions out of permanent project bans.
+
 ## Blind review
 
 Read each pooled name in a referral, an invoice and a support email. Guess the product, say the name, spell it back, and identify the biggest risk before revealing the rationale. Compare plausible alternatives in pairs. A striking association that fits the wrong business needs a compelling reason to stay. When reasonable, ask which of two contrasting finalists feels closer and why. Treat this as a user preference only after the user responds.

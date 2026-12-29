@@ -50,7 +50,7 @@ Vary the association and construction independently. A phrase-only brief still a
 
 Rulesets supply constraints and score weights. Their style weights are starting preferences, not mechanical allocations that override the brief. If the selected rulesets cannot accommodate the requested breadth, adjust them through `brief`; never mislabel a candidate's style to force it through. Seed from situations, benefits, images, relationships, and language outside the product's literal feature list. Do not generate a Cartesian product of generic prefixes and suffixes.
 
-Start with 30–60 private drafts or fewer for a narrow brief. For larger sets, use `discovery_expand` to interleave curated variations and remove existing labels before judging. Compare both passes. Hide the names and compare their explanations. If the explanations are interchangeable, keep the strongest expression and spend the freed effort on a different observation. Also cluster shared roots, sounds and near-identical constructions. If removing one repeated word collapses a whole territory, rebuild it from another source.
+Start with 30–60 private drafts or fewer for narrow requests. For larger sets, use `discovery_expand` to interleave curated variations and filter saved labels. Pool both passes. Cluster by root, sound and promise, then run the blind review in the techniques guide before checking domains.
 
 ## Judge before domain checks
 
