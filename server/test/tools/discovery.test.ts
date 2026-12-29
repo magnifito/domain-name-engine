@@ -321,9 +321,9 @@ describe('discovery tools', () => {
       expect(await job()).toMatchObject({ state: 'complete', cursor: count });
       expect(check.mock.calls.every(([batch]) => batch.length <= 12)).toBe(true);
       expect(store.addChecks).toHaveBeenCalled();
-      for (const [batch] of vi.mocked(store.addChecks).mock.calls) {
-        expect(batch.length).toBeLessThanOrEqual(96);
-      }
+      const sizes = vi.mocked(store.addChecks).mock.calls.map(([, batch]) => batch.length);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(96);
+      expect(sizes.reduce((sum, size) => sum + size, 0)).toBe(count);
       expect(Object.keys((await get()).checks)).toHaveLength(count);
       expect(check.mock.calls.flatMap(([d]) => d)).toEqual(domains.slice(0, count));
     },
