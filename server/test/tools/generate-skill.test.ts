@@ -94,6 +94,30 @@ describe('generation workflow', () => {
     }
     expect(actual).toEqual(budgets);
   });
+  it('checks each heading link, including repeats, same-page jumps and cyclic references', async () => {
+    const { inspectGenerate } = await import('../../scripts/check-generate.js');
+    const { writeFile } = await import('node:fs/promises');
+    const root = await mkdtemp(join(tmpdir(), 'generate-anchors-'));
+    try {
+      const entry = join(root, 'SKILL.md');
+      const guide = join(root, 'guide.md');
+      const start = '# Start\n[one](guide.md#quick-check)\n[two](guide.md#quick-check-1)';
+      const body =
+        '## Quick check!\n## Quick check!\n[back](SKILL.md#start)\n[here](#quick%2Dcheck)';
+      await writeFile(entry, start);
+      await writeFile(guide, body);
+      expect(await inspectGenerate(root)).toBe(2);
+      await writeFile(entry, start + '\n[bad](guide.md#removed)');
+      await expect(inspectGenerate(root)).rejects.toThrow('guide.md#removed');
+      await writeFile(entry, start);
+      await writeFile(guide, body + '\n~~~md\n## Sample\n~~~\n[bad](#sample)');
+      await expect(inspectGenerate(root)).rejects.toThrow('guide.md#sample');
+      await writeFile(guide, body.replace('#start', '#renamed'));
+      await expect(inspectGenerate(root)).rejects.toThrow('SKILL.md#renamed');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
   it('rejects broken, unlinked and escaping local resources and tolerates cycles', async () => {
     const { inspectGenerate } = await import('../../scripts/check-generate.js');
     const { mkdir, writeFile } = await import('node:fs/promises');
