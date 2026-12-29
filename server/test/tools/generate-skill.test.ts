@@ -32,6 +32,21 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('distinguishes local table prices from live availability', async () => {
+    const { createRuntime } = await import('../../src/runtime.js');
+    const home = await mkdtemp(join(tmpdir(), 'generate-quote-'));
+    try {
+      const rt = createRuntime({ DOMAIN_ENGINE_HOME: home });
+      const result = await rt.registrarQuote(['example.com']);
+      expect(result.mode).toBe('table');
+      expect(result.liveRegistrars).toEqual([]);
+      const entries = result.quotes[0]?.registrars ?? [];
+      expect(entries.some((row) => row.priceSource === 'table')).toBe(true);
+      for (const row of entries) expect(row.availability).toBeNull();
+    } finally {
+      await rm(home, { recursive: true, force: true });
+    }
+  });
   it('uses the saved spelling and avoids duplicating a second display form', async () => {
     const { call, close } = await fixture();
     try {
