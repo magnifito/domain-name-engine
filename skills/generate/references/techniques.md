@@ -41,7 +41,7 @@ Use these as starting points. Select a few that fit the audience and open up dif
 ## Domain specialist · make the address memorable
 
 25. **Spoken address.** Say the whole URL in a referral. Prefer one natural breath and an unmistakable spelling.
-26. **Extension completes a phrase.** Work backwards from an allowed extension that is also a word. Avoid detours through forbidden extensions.
+26. **Extension completes a phrase.** Work backwards from an allowed extension that is also a word. Follow the [phrase domain checks](tlds.md#phrase-domains) before saving.
 27. **Word split.** Use a permitted suffix to finish a real word. Check that the part before the dot remains intelligible and the email address works.
 28. **One extra beat.** Replace a crowded short root with a more specific two-syllable word. Compare recall instead of choosing by length alone.
 29. **Unusual real phrase.** Mine expressions practitioners recognize but generic brand generators would rarely pair. Check for existing products.
@@ -56,6 +56,43 @@ Use these as starting points. Select a few that fit the audience and open up dif
 35. **Time window.** Name a moment the product gives back or a deadline it makes uneventful.
 36. **Local expression.** Explore native idiom in a target market. Verify meaning and pronunciation before crossing languages.
 
+## Independent drafting protocol
+
+Choose perspectives suited to this brief. For a broad search, use independent agents only when available and authorized. Otherwise switch perspectives between isolated passes and describe them accurately. Send no unrelated project history or credentials.
+
+Give each creator the same product truth, audience, tone, constraints and exclusions, plus a distinct source of ideas and a share of the total draft allowance. The domain specialist can design memorable spoken addresses without making live checks. Creators do not delegate, write project data, call providers or see each other's drafts.
+
+Return each idea with its association, construction, brief connection and strongest risk. The coordinator keeps the raw draft count, pools and deduplicates labels, hides authors and rationales for blind evaluation and checks survivors once. If a creator fails, reassign only the known unspent allowance. Never imply the missing perspective was tested.
+
+## Worked examples
+
+- Bakery preorders. First pass explores freshness. Second pass follows the baker counting reservations before dawn. “First Batch” evokes the morning bake and a place near the front of the queue. It risks implying a delivery promise. Discard it if that promise would mislead.
+- Repair approval. “Your Call” expresses permission and the phone conversation it may replace. If customers hear a telecom product, compare it against the mechanic's direct invitation to inspect the fault. This changes the source of the idea while keeping respect for the driver.
+- Restoring unfinished writing. “Pick up the thread” evokes continuity and mending. Follow the specific image into another field, then try the phrase aloud. Drop a clever overlap if its spelling needs an explanation.
+
+These examples are unchecked. Borrow the reasoning and leave example names out of unrelated projects.
+
+## Follow-up requests
+
+| What the user asks | Preserve | Change |
+| --- | --- | --- |
+| More fresh ideas | Brief, hard constraints and stated likes | Starting observation, repeated vocabulary and overused sounds |
+| More like a favorite | The specific reason it appealed | Other features first. If they liked rhythm, try the beat with different roots. |
+| Variants using one word | The exact requested word | Change what the other words contribute, rather than swapping in synonyms. |
+| Same name, another address | Preferred brand spelling | Only the permitted address options. Reuse earlier checks where relevant. |
+
+If the user simply names a favorite without explaining why, try distinct interpretations in a small wave. Separate the name's sound from its association. Do not store either guess as a user preference.
+
+## When the names all sound alike
+
+Write a one-line customer promise for each possible finalist and cover up the names. If swapping explanations leaves them equally convincing, choose the clearest expression and seek a new observation. Switching “crew” to “guild” or “team” usually keeps the same mechanism. Try moving from the people doing the work to the handoff the customer no longer has to chase.
+
+For a required root, hold it constant. Compare the remaining sound and meaning. For “more like this,” preserve the trait the user named and vary everything else first. Never exclude the very words a user explicitly wants. Keep temporary exclusions out of permanent project bans.
+
 ## Blind review
+
+Before reading the rationale, say what the name makes you picture. Then substitute a neighboring product with a different buyer problem. Would the same explanation still fit word for word? For example, “saves time for busy people” could justify a calendar, an invoice tool or a repair estimate. A driver seeing the fault and deciding before work begins gives the repair tool its own moment.
+
+For each plausible finalist, compare that first reading to the intended promise. Retain a broad name when its emotional association, sound or second meaning earns it. A name need not explain the feature. Drop it if the rationale introduces all the appeal or suggests a promise the product cannot keep. Treat the result as an editorial judgment, never customer research.
 
 Read each pooled name in a referral, an invoice and a support email. Guess the product, say the name, spell it back, and identify the biggest risk before revealing the rationale. Compare plausible alternatives in pairs. A striking association that fits the wrong business needs a compelling reason to stay. When reasonable, ask which of two contrasting finalists feels closer and why. Treat this as a user preference only after the user responds.

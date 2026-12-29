@@ -1,3 +1,4 @@
+import { EventEmitter, once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -267,10 +268,25 @@ describe('discovery tools', () => {
     expect((await get()).checks).toEqual({});
   });
   it('backs off after unresolved groups, saves unknowns and resumes only unfinished work after restart', async () => {
-    const { queue, rt, check, job, get, domains, slug } = await setup(20);
+    const { queue, rt, check, job, get, domains, slug, store } = await setup(20);
+    const checkpoints = new EventEmitter();
+    const save = store.addChecks.bind(store);
+    vi.spyOn(store, 'addChecks').mockImplementation(async (...args) => {
+      const saved = await save(...args);
+      const state = saved.loaded.project.discovery?.queue?.state;
+      if (state) checkpoints.emit(state);
+      return saved;
+    });
     check.mockRejectedValue(new Error('offline'));
+    const paused = once(checkpoints, 'paused');
     const { info } = await queue.control(slug, { action: 'start', mode: 'quick', domains });
-    await vi.waitFor(async () => expect((await job())?.state).toBe('paused'));
+    await paused;
+    expect(await job()).toMatchObject({
+      state: 'paused',
+      cursor: 10,
+      retries: 3,
+      failure: expect.stringContaining('unresolved'),
+    });
     expect(check.mock.calls.map(([d]) => d.length)).toEqual([6, 6, 3, 3, 1, 1]);
     expect((await get()).checks.kitchen0?.domains[0]?.status).toBe('unknown');
     await rt.projectStore.editDiscovery(slug, (p) => {
@@ -281,8 +297,10 @@ describe('discovery tools', () => {
     if (!q) throw new Error('Missing checkpoint');
     expect(restarted.status(slug, q)).toMatchObject({ state: 'interrupted', cursor: 10 });
     check.mockReset().mockImplementation(async (d) => d.map(response));
+    const complete = once(checkpoints, 'complete');
     await restarted.control(slug, { action: 'resume', id: info.id });
-    await vi.waitFor(async () => expect((await job())?.state).toBe('complete'));
+    await complete;
+    expect(await job()).toMatchObject({ state: 'complete', cursor: 20 });
     expect(check.mock.calls.flatMap(([d]) => d)).toEqual(domains.slice(10));
   });
   it('pauses if the brief changes in flight and refuses stale resume', async () => {
@@ -302,15 +320,29 @@ describe('discovery tools', () => {
     'enforces the %s limit and completes the full synthetic queue',
     async (mode) => {
       const count = budgets[mode].checks;
-      const { queue, slug, domains, check, job } = await setup(count + 1);
+      const { queue, slug, domains, check, job, store, get } = await setup(count + 1);
+      const save = store.addChecks.bind(store);
+      let complete = false;
+      vi.spyOn(store, 'addChecks').mockImplementation(async (...args) => {
+        const saved = await save(...args);
+        complete = saved.loaded.project.discovery?.queue?.state === 'complete';
+        return saved;
+      });
       await expect(queue.control(slug, { action: 'start', mode, domains })).rejects.toThrow(
         'budget',
       );
       await queue.control(slug, { action: 'start', mode, domains: domains.slice(0, count) });
-      await vi.waitFor(async () => expect((await job())?.state).toBe('complete'), {
+      await vi.waitFor(() => expect(complete).toBe(true), {
         timeout: 30000,
         interval: 100,
       });
+      expect(await job()).toMatchObject({ state: 'complete', cursor: count });
+      expect(check.mock.calls.every(([batch]) => batch.length <= 12)).toBe(true);
+      expect(store.addChecks).toHaveBeenCalled();
+      const sizes = vi.mocked(store.addChecks).mock.calls.map(([, batch]) => batch.length);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(96);
+      expect(sizes.reduce((sum, size) => sum + size, 0)).toBe(count);
+      expect(Object.keys((await get()).checks)).toHaveLength(count);
       expect(check.mock.calls.flatMap(([d]) => d)).toEqual(domains.slice(0, count));
     },
     35000,

@@ -1,24 +1,33 @@
 ---
 name: generate
-description: Use when a saved naming project needs fresh ideas, variations on a favorite, taste comparisons, creative-only drafts, or quick, deep and exhaustive domain searches.
+description: Use when a saved naming project needs fresh names, variants of a favorite, feedback on prior ideas or creative-only drafts. Route new briefs to brief and full searches to find-domain. Skip standalone domain checks and finalist reports.
 ---
 
 # Generate
 
-The agent creates and judges names; the server stores them and checks domains. A computed score is an agent rating, not independent evidence of brand quality. The goal is a brand worth choosing, not a quota of unregistered domains.
+Find names worth owning. The agent supplies creative judgment. The server stores project evidence, filters drafts and checks domains. Keep editorial judgment separate from availability and legal clearance.
+
+## Route first
+
+- New names or another wave for a saved brief → continue here. Resolve an ambiguous project before writes or external calls.
+- Feedback alone → apply the [decision rules](references/decisions.md) and stop. A preference does not request new names or checks. For “more like this” use the [follow-up guide](references/techniques.md#follow-up-requests).
+- New project or lasting change → use `brief` to confirm and merge it. Use `find-domain` to coordinate an end-to-end search.
+- Existing shortlist only → use `research`, `language-check` or `report` as appropriate. For a standalone availability or price question use only the requested lookup.
+
+Apply these limits throughout, even when a later step normally saves evidence.
+
+- **No saving** skips every project write, feedback operation and background job. Use direct checks only when permitted. They can populate a cache. For zero disk writes, skip those checks too and explain the gap.
+- **Creative only** skips external checks, quotes and research. Make no availability claims. For explicitly requested bare names give only names. Otherwise label the batch unchecked once. A request for available names in a compact format still needs evidence.
 
 ## Load and calibrate
 
-1. Resolve the saved slug from context or `project_list`. Call `discovery_overview` for the latest brief, preferences, prior outcomes and interrupted work, then `ruleset_get` for the selected rulesets. Use `project_get` for full history or pass `focus` with up to 50 saved labels for targeted notes and checks. Surface recovery warnings. If discovery tools are unavailable, use `project_get` and the small manual path below and disclose any limits.
-2. Read the current brief, existing labels, notes, and shortlist. In particular retain `positioning.emotionalPromise`, `nameRules.creativeGuidance`, `nameRules.references`, and `nameRules.domainPolicy`. Apply newer user feedback. Do not repeat rejected names or the pattern the user rejected under new spellings. Benchmarks illustrate qualities, not names to imitate.
-3. Save explicit user feedback with `project_add_notes` as `feedback`. For decisions on saved labels use `discovery_choose` with the user's reason, only explicitly stated traits and a decision. `prefer` compares `label` against `against`, `reject` concerns the named option, `pass` is neutral and `would_buy` requires the exact domain the user actually wants to buy. A preference or shortlist never implies purchase intent or a purchase. Use `brief` for confirmed enduring changes, merging existing preferences. Use only this project's taste history unless the user specifically asks to transfer preferences from another project.
-4. Synthesize a short creative brief: audience, product truth, emotional benefit, personality, and exclusions. Distinguish shipped features from ambitions. Do not translate an emotion mechanically into mandatory name words.
-
-Use feedback to separate what to preserve from what is still open. “I like the direction, give me more” calls for another pass. Preserve the appeal, change the route to it. For "more like X", explore the specific quality the user likes. Ask one short contrast question only when a rejection leaves you unable to choose a useful direction. Offer two distinct associations and "neither". Save stated reasons, keeping guesses provisional.
+1. Resolve the saved slug from context or `project_list`. Read `discovery_overview`, then `ruleset_get` for the selected rulesets. Use `project_get` for full history or `focus` with up to 50 exact labels for targeted notes and checks. Surface recovery warnings. Without discovery tools use the full project and small direct batches. Disclose reduced coverage.
+2. Keep the product truth, audience, tone, `positioning.emotionalPromise`, `nameRules.creativeGuidance`, references, domain policy, shortlist and rejection reasons in view. Separate shipped capabilities from ambitions. Avoid imitating benchmarks or disguising rejected ideas under new spellings.
+3. Apply the latest feedback using [decision rules](references/decisions.md). Use only this project's preferences unless asked to transfer them. “Give me more” calls for fresh ideas. Preserve the quality the user liked and change the route to it. If the direction is unclear after a rejection, offer two contrasting associations and “neither”. Ask which is closer and why.
 
 ## Pick a budget
 
-Use quick by default. Choose deep for an explicitly broad search and exhaustive for requested maximum coverage. Smaller user limits win. Treat directions, drafts and checks as planning ceilings across the entire request, including samples, extensions and follow-up batches. Track actual counts. Shortlist sizes are defaults. A user's requested count takes priority when enough names qualify. Never fill a budget with weak ideas.
+Default to quick. Broad work uses deep. Maximum coverage uses exhaustive. Count all waves, samples and agents together. Apply smaller user ceilings first. A requested finalist count overrides only the suggested list size.
 
 | Mode | Directions | Raw drafts | Unique domains | Recommended |
 | --- | ---: | ---: | ---: | ---: |
@@ -26,79 +35,33 @@ Use quick by default. Choose deep for an explicitly broad search and exhaustive 
 | Deep | 20 | 1,000 | 300 | up to 10 |
 | Exhaustive | 40 | 5,000 | 1,500 | up to 25 |
 
-Read [creative techniques](references/techniques.md) for a fresh round. For large searches, background checks, listing research or recovery, use [search operations](references/discovery.md). Respect the user's requested count within the available quality and check budget.
+For multiple waves use the [private worksheet](templates/review.md). Before scheduling work, [check for an existing search](references/discovery.md#decide-whether-to-run). Stop early when the quality threshold is met or no productive route remains.
 
-## Explore different ideas
+## Draft and judge
 
-Before drafting, scan recent rounds for repeated words, sounds, images and promises. Set the most overused ones aside for a fresh pass unless the user requested them. Keep this temporary constraint out of the saved brief. If every draft could already have appeared in the last round, change the source of the ideas.
+Use [creative techniques](references/techniques.md) for distinct starting points, worked examples, independent drafting and blind review. For quick work try 4–6 associations and 30–60 private drafts within budget, fewer for narrow requests. For deeper work pool independent perspectives in waves under one coordinator.
 
-Start from moments specific to this product. Trace one piece of work from the first human action to the visible result. Where does responsibility change hands? What would someone say, see or stop doing? What can go wrong here that the product prevents? Treat imagined dialogue as a creative exercise.
+1. Trace one customer action to the visible result. Identify the handoff, the mistake avoided or the words someone might say. Capture intuitive answers, then put them away.
+2. In a second pass set aside overused vocabulary, metaphors and sounds, keeping required terms. Find a practitioner detail with broader meaning for a buyer. Vary association and construction independently. Keep temporary exclusions out of the brief.
+3. Use `discovery_expand` to [page through curated variations](references/discovery.md#draft-and-learn) when available. Avoid random prefix and suffix grids. Cluster by root, sound and promise. If explanations are interchangeable, keep the strongest expression and [change the source of the idea](references/techniques.md#when-the-names-all-sound-alike).
+4. Enforce the selected ruleset, project overrides and domain policy. Require a valid 1–63 character ASCII label with lowercase letters, permitted digits and internal hyphens only. Apply length limits, required words, banned pairs, banned words and `personality.avoid` including compounds. Style weights are preferences. Resolve incompatible constraints through `brief` instead of mislabeling a strategy.
+5. Blind review before checking. Would you recommend the name without knowing availability? Test meaning, emotional fit, credibility, category distinctiveness, pronunciation in target languages, spelling from hearing and recall. Drop strained explanations, obvious imitations, filler and unmotivated coinages. Give each survivor a concrete association, reason to choose it and main risk.
+6. Rate `length`, `say`, `spell`, `meaning` and `uniqueness` from 0 to 10. Omit `price`. Use the computed score only within its ruleset. Never let a total erase a serious weakness or change ratings after a domain check.
 
-Draft in two passes within the same budget. First capture the intuitive answers. Then put them away. For the second pass, temporarily exclude their main metaphors and the brief's obvious keywords. Find a less obvious detail of the work, such as a tool, a mark on a document, an industry expression or a tiny ritual. Seek a name that means one thing to a practitioner and something broader to a buyer. Keep the product's scope intact.
+## Persist and check
 
-For example, a bakery's ordering tool can start with freshness and convenience. A baker also counts reservations before dawn to know what goes into the oven. “First Batch” can mean both the morning bake and a customer's place at the front of the queue. Borrow the reasoning, never the vocabulary. If this specific detail could be removed from the brief without changing any second-pass ideas, look again.
+1. Where writes are allowed, save survivors via `project_add_names` in groups of at most 100. Include `name`, `rulesetId`, supported `strategy`, stable `direction`, `technique`, `rationale` and `scoreParts`. Use ruleset ID `user` only for user-supplied names. Send a different `label` only for a user-approved spelling. Inspect `added` and `skipped`. Reuse returned labels, review existing evidence for duplicates and drop invalid entries. Save the specific strength and risk with `project_add_notes` of kind `editorial`. For creative-only work continue directly to comparison.
+2. Apply [TLD coverage for a name](references/tlds.md#tld-coverage-for-a-name). Sample 2–3 strong names per promising direction as budget permits. For quick checks take the first two permitted suffixes and any required primary within budget. Exact .com allows only the bare label on .com. Other affix checks require explicit `allowAffixes` and a permitted ruleset variant.
+3. For large or slow jobs [run or resume checks](references/discovery.md#check-and-resume) with `discovery_search` and monitor `discovery_overview`. Results persist automatically. For small, read-only or authorized affix checks, [group identical suffix sets](references/discovery.md#plan-exact-pairs) for `check_domains` within 100 labels, 30 suffixes and 200 pairs per call. Where allowed, save direct results including failures through `project_add_checks`, kind `domain`, against the originating labels.
+4. Exclude unknown and registered domains from registration recommendations. Only explore [registered acquisition leads](references/discovery.md#additional-sources-when-explicitly-enabled) separately when `includeRegistered` is true. A timeout or missing result proves nothing. If checking fails entirely, explain the gap. Show unchecked ideas only by explicit request.
+5. Quote finalists with `registrar_quote` in groups of up to 20 exact domains. Apply [offer decisions](references/evidence.md) for conflicting results, prices, timestamps and registrar notes. The final `report` refreshes quotes.
 
-For quick searches try 4–6 territories if useful. For deeper work add distinct directions in waves. Separate the brand strategist, copywriter, linguist, lateral thinker and domain specialist perspectives. When independent agents are available and permitted for broad work, give each the same brief, constraints, recent exclusions and a separate technique with its own share of the budget. Keep drafts private until pooling. One coordinator handles project writes and external checks. Otherwise work in separate passes. Evaluate shuffled names as a skeptical buyer without authors, scores, rationales or domain status, then inspect the reasoning.
+## Compare and present
 
-- Borrow from another field facing the same problem. What object, gesture or rule makes it work there? Translate the mechanism back to this customer. Drop the analogy if it needs a history lesson.
-- Listen for a phrase someone would actually say at the turning point. Try it whole, then compress it without losing its rhythm. When domain wordplay is welcome, let an allowed extension finish the thought and read it aloud.
-- Find a familiar expression that works twice, once literally in this product and once as an emotional payoff. For a tool for rescuing unfinished writing, “pick up the thread” suggests both continuity and the physical act of mending. Follow the image beyond the obvious synonym.
-- Work from sound if the brief invites it. Try a striking rhythm, shared syllable or unexpected word boundary. Check whether a listener could repeat and spell it after one hearing.
+Test finalists privately in a spoken introduction, navigation label and, when permitted, an email address. Check grammar, ambiguous boundaries and embarrassing readings. This is editorial simulation. Compare tradeoffs head to head. Prefer variety among equally strong options.
 
-Separate what a name suggests from how it is built. Even a compound-only brief can support an everyday idiom, an unexpected concrete pairing and a phrase of action. Keep room for a surprising idea beside the most obvious fit. Use only approaches compatible with the brief.
+If candidates fall short, compare explicit preferences, editorial quality and resolved outcomes separately. For broad follow-ups try roughly 50% promising ideas, 30% unexplored associations and 20% contrasting approaches. With no clear winner favor exploration. Unknowns say nothing about demand. A few registrations cannot exhaust a whole direction. Never relax the brief to lift the hit rate.
 
-Rulesets supply constraints and score weights. Their style weights are starting preferences, not mechanical allocations that override the brief. If the selected rulesets cannot accommodate the requested breadth, adjust them through `brief`; never mislabel a candidate's style to force it through. Seed from situations, benefits, images, relationships, and language outside the product's literal feature list. Do not generate a Cartesian product of generic prefixes and suffixes.
+Lead in chat with the strongest names, without unsolicited scoring tables. For checked recommendations give exact domain, association, reason to choose, main weakness, source, original time and uncertainty. Distinguish registry no-record, preliminary availability and live confirmation. Show first-year and renewal together with exact price labels if citing prices. Domain evidence cannot establish trademark clearance.
 
-Start with 30–60 private drafts or fewer for a narrow brief. For larger sets, use `discovery_expand` to interleave curated variations and remove existing labels before judging. Compare both passes. Hide the names and compare their explanations. If the explanations are interchangeable, keep the strongest expression and spend the freed effort on a different observation. Also cluster shared roots, sounds and near-identical constructions. If removing one repeated word collapses a whole territory, rebuild it from another source.
-
-## Judge before domain checks
-
-For each candidate ask: **Would I still recommend considering this name if its domain status were unknown?** Reject it if the answer depends on availability or a strained explanation.
-
-- Enforce label validity (lowercase ASCII letters, digits, inner hyphens; 1-63 characters), ruleset length and filters, and project overrides. Ban words from `filters.bannedWords`, `overrides.ban`, and `personality.avoid`, including compounds. Respect `filters.bannedPairs`, `filters.hyphens`, and `filters.numbers`.
-- Reject unnatural word pairings, interchangeable corporate filler, obvious brand imitations, unwanted cuteness, and unmotivated invented words. Apply the user's reasons, not a universal ban on particular styles.
-- Check naturalness, sound, spelling from hearing, memorability, distinctiveness in the category, credibility, and fit with the emotional promise. Check likely pronunciation issues in the target languages early; the later `language-check` is deeper.
-- Give each survivor a specific association, a credible reason someone would want the brand, and its main weakness. If many names have interchangeable rationales, revisit the territory.
-- A serious weakness cannot be averaged away by short length or a high total. A familiar dictionary word is not automatically less distinctive than a coinage; judge the association in its category.
-
-Rate survivors 0-10 for `length`, `say`, `spell`, `meaning`, and `uniqueness`; leave out `price`. `project_add_names` computes the weighted score. Use it as a secondary aid within a ruleset, not a cross-ruleset leaderboard. Never raise ratings after discovering an unregistered domain.
-
-## Save and check
-
-For an explicitly creative-only request, skip availability checks and quotes. Label ideas unchecked unless the user explicitly requested bare names with no checks, make no availability claims, and omit domain evidence in the presentation. Save survivors and editorial notes as usual, then go directly to comparison and presentation.
-
-1. Save editorial survivors with `project_add_names` (at most 100 per call): `name`, `rulesetId`, `strategy` (a supported style), `direction` (stable customer association), `technique` (construction), `rationale`, and `scoreParts`. The rationale records territory and association. For user-supplied names use `rulesetId: "user"`. Send `label` only when it differs from the display name without spaces and the user accepts that spelling.
-2. Use `project_add_notes`, kind `editorial`, to save the main weakness and why the name passed. This keeps judgment available when resuming, even when a domain fails.
-   Include the territory and construction so later rounds can see which approaches were actually tried. Keep rejection reasons attached to the idea, not just its exact spelling. These notes are internal; do not turn them into an unsolicited report.
-3. Start with a small availability sample of editorial survivors across several territories, usually 2-3 per promising territory. These are part of the normal batch, not additional checks: reuse their results. Then check further strong survivors, within the remaining domain budget. This discovers crowded directions before spending the whole search there. Build coverage using **TLD coverage for a name** in [references/tlds.md](references/tlds.md). For the quick pass, use the first two allowed TLDs, plus `com` only when permitted and required. Exact `.com` means only `<label>.com`; no alternative extensions or affix rescues. Affixes are checked only when `domainPolicy.allowAffixes` is explicitly true, using the ruleset's permitted variants.
-4. For deep, exhaustive or slow checks use `discovery_search` and `discovery_overview` as described in [search operations](references/discovery.md). Those results persist automatically. For small manual or permitted affix batches, call `check_domains` with at most 100 names, 30 TLDs, and 200 domains per call. Save the exact results through `project_add_checks`, kind `domain`, including failed candidates for deduplication and traceability.
-5. Keep registered domains out of the recommendations unless `domainPolicy.includeRegistered` is explicitly true. An `unknown` result does not pass the availability filter. If live checking fails altogether, say so; only show unchecked ideas when the user asks for them.
-6. For the strongest eligible finalists, call `registrar_quote` (at most 20 domains) before recommending them. `availability: unavailable` from a live registrar excludes that offer; conflicting registrar results need resolution before a confident recommendation. An unknown or table-only result never confirms purchase availability. Record exact quote evidence as `project_add_notes`, kind `registrar`, with domain, registrar, mode, availability, premium flag, source/price label, and `checkedAt`. The final `report` refreshes quotes.
-
-## Expand, compare, stop
-
-When candidates fall short, use `discovery_overview` to compare directions by explicit preferences, editorial quality and resolved outcomes separately. For a broad follow-up, aim for roughly half the effort on promising ideas, 30% on unexplored associations and 20% on deliberately different approaches within the brief. If there are no clear winners, favor exploration. Declining variety or interchangeable explanations call for a new creative source. Stop when enough strong options survive, no productive route remains or the budget runs out.
-
-Let the early sample guide effort, not taste: repeated registered results justify trying less obvious vocabulary or another construction, while unknown/error responses reveal nothing about a territory's availability. A small sample cannot prove a whole direction is exhausted. Keep some exploration in underrepresented directions rather than spend every remaining check where the first free domain appeared. Do not increase a name's score or relax spelling, meaning, or exact-domain requirements to improve the pass rate.
-
-Compare finalists head to head: which has the stronger natural association, which sounds and spells better, and what tradeoff distinguishes them? Prefer variety when quality is comparable, but do not keep a weak name to fill a territory. If all finalists are near-identical, revisit the exploration before presenting them.
-
-Stress-test each finalist in ordinary use: a spoken introduction, a product-navigation label, and an email address using its exact domain. Look for awkward grammar, ambiguous word boundaries, embarrassing readings, or a need to spell it out every time. This is an editorial simulation, not a claim that customers tested or preferred the name. Do not replace semantic judgment with character counts or consonant/vowel scores; mechanically pronounceable nonsense is still nonsense.
-
-Use the selected mode's shortlist size as a guide. Honor a requested count within the search budget and explain any shortfall. If none is compelling, say so and ask one high-value calibration question grounded in what failed. Do not dump registered names or label weak survivors "strong candidates". A broader round requires a changed direction or a user request, not another automatic batch of the same construction.
-
-## Present directly in chat
-
-Follow an explicit response format first. For creative-only, names-only requests, return just the names, with no claims or closing question. Otherwise lead with the names, not a file link, the full candidate inventory, or a score table. For each include:
-
-- Name and exact domain.
-- Creative territory and natural association.
-- Why someone would want this as their brand.
-- Main weakness or ambiguity.
-- Domain evidence: source, original check date/time, and remaining uncertainty.
-
-Distinguish "no registry registration record found" (the RDAP/WHOIS signal), "likely available" (the preliminary `check_domains` verdict), and "registrar-confirmed purchase availability" (only a live registrar's `available` result). DNS absence alone proves none of these. Do not replace a cached result's timestamp with today's date. Premium/reserved names can evade registry checks. Domain evidence is separate from trademark and existing-brand research.
-
-If mentioning a price, use `registrar_quote`'s exact price label and show first-year and renewal together; unknown stays unknown. Otherwise leave detailed price comparisons for `report`.
-
-Ask which names or directions resonate; save the user's choice with `project_shortlist`, mode `set` or `add`. Explain the strongest tradeoffs without pretending there is an objectively best brand. No report file, HTML page, or visual review surface unless the user requests one. No emoji or urgency copy.
+Respect explicit format and count. Explain shortfalls without padding. If nothing qualifies, state what failed and ask one useful calibration question when needed. Save only explicit shortlist decisions using the decision rules. Avoid unsolicited reports, emoji and urgency copy.

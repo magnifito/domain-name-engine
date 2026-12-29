@@ -149,8 +149,26 @@ export class DiscoveryQueue {
         await this.control(slug, { action: 'pause', id: q.id });
         return;
       }
-      const domains = q.domains.slice(q.cursor, q.cursor + q.chunk);
-      const { results, retried } = await this.lookup(domains, signal);
+      // Amortize full-project writes on fast cache hits. Keep network batches small.
+      const started = performance.now();
+      const domains: string[] = [];
+      const results = new Map<string, DomainCheck>();
+      let retried = 0;
+      do {
+        const offset = q.cursor + domains.length;
+        const batch = q.domains.slice(offset, offset + q.chunk);
+        const part = await this.lookup(batch, signal);
+        domains.push(...batch);
+        for (const [domain, row] of part.results) results.set(domain, row);
+        retried += part.retried;
+      } while (
+        !signal.aborted &&
+        !retried &&
+        q.chunk === 12 &&
+        domains.length < 8 * q.chunk &&
+        q.cursor + domains.length < q.domains.length &&
+        performance.now() - started < 50
+      );
       signal.throwIfAborted();
       const rows = domains.map(
         (domain) =>

@@ -7930,7 +7930,7 @@ function readEnv(env, name) {
 	return readOne(env, `USER_CONFIG_${name}`) ?? readOne(env, name);
 }
 // src/config.ts
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const REPO_URL = "https://github.com/magnifito/domain-name-engine";
 const USER_AGENT = `domain-name-engine/${VERSION} (+${REPO_URL})`;
 function engineHome(env = process.env) {
@@ -21143,9 +21143,13 @@ function slugify(title) {
 	if (!slug) return "project";
 	return isReservedDeviceName(slug) ? `${slug}-project` : slug;
 }
+/** Normalize both label fragments in the brief and whole display names. */
+function compactName(name) {
+	return stripMarks(name).replace(/[\s_'’]+/g, "");
+}
 /** Domain label for a display name: "Blue Fern" -> "bluefern". Throws ValidationError. */
 function nameLabel(name) {
-	return normalizeLabel(stripMarks(name).replace(/[\s_'’]+/g, ""));
+	return normalizeLabel(compactName(name));
 }
 // src/discovery/schema.ts
 const budgets = {
@@ -21376,13 +21380,15 @@ function mergeResearch(kind, existing, incoming) {
 	return mergeBy(existing, incoming, (r) => identity(r, kind === "handle" ? "platform" : "domain"));
 }
 function findName(project, name) {
+	const exact = project.names.find((entry) => entry.label === name);
+	if (exact) return exact;
 	let label;
 	try {
 		label = nameLabel(name);
 	} catch (error) {
 		if (!(error instanceof ValidationError)) throw error;
 	}
-	const entry = project.names.find((n) => n.name === name || n.label === name || n.label === label);
+	const entry = project.names.find((n) => n.name === name) ?? project.names.find((n) => n.label === label);
 	if (!entry) throw new StoreError(`"${name}" is not in project "${project.slug}"; add it with project_add_names first.`);
 	return entry;
 }
@@ -21547,7 +21553,16 @@ var ProjectStore = class {
 				if (batch.kind === "domain") {
 					const incoming = parseOrThrow(array(DomainCheckSchema), batch.results, `Invalid domain results for "${batch.name}"`);
 					for (const check of incoming) if (!(check.domain.toLowerCase().split(".")[0] ?? "").includes(entry.label)) throw new StoreError(`"${check.domain}" does not belong to "${entry.name}"; its first label must contain "${entry.label}".`);
-					checks.domains = mergeBy(checks.domains, incoming, (c) => c.domain);
+					const byDomain = /* @__PURE__ */ new Map();
+					for (const row of [...checks.domains, ...incoming]) {
+						const domain = row.domain.toLowerCase().replace(/\.$/u, "");
+						const previous = byDomain.get(domain);
+						if (!previous || Date.parse(row.checkedAt) >= Date.parse(previous.checkedAt)) byDomain.set(domain, {
+							...row,
+							domain
+						});
+					}
+					checks.domains = [...byDomain.values()];
 					return {
 						name: entry.label,
 						kind: batch.kind,
@@ -35483,7 +35498,7 @@ function expand(p, r, input) {
 	const overrides = nameRules.overrides;
 	const min = overrides?.minLength ?? r.length.min;
 	const max = overrides?.maxLength ?? r.length.max;
-	const compact = (s) => s.toLowerCase().replace(/[\s_'’]+/gu, "");
+	const compact = (s) => compactName(s).toLowerCase();
 	const banned = [
 		...r.filters.bannedWords,
 		...r.filters.bannedPairs,
@@ -35492,6 +35507,7 @@ function expand(p, r, input) {
 	].map(compact).filter(Boolean);
 	const required = (overrides?.include ?? []).map(compact);
 	const known = new Set(p.names.map((n) => n.label));
+	for (const entry of p.names) known.add(compact(entry.name));
 	const seen = /* @__PURE__ */ new Set();
 	const skipped = {
 		invalid: 0,
@@ -35806,8 +35822,18 @@ var DiscoveryQueue = class {
 				});
 				return;
 			}
-			const domains = q.domains.slice(q.cursor, q.cursor + q.chunk);
-			const { results, retried } = await this.lookup(domains, signal);
+			const started = performance.now();
+			const domains = [];
+			const results = /* @__PURE__ */ new Map();
+			let retried = 0;
+			do {
+				const offset = q.cursor + domains.length;
+				const batch = q.domains.slice(offset, offset + q.chunk);
+				const part = await this.lookup(batch, signal);
+				domains.push(...batch);
+				for (const [domain, row] of part.results) results.set(domain, row);
+				retried += part.retried;
+			} while (!signal.aborted && !retried && q.chunk === 12 && domains.length < 8 * q.chunk && q.cursor + domains.length < q.domains.length && performance.now() - started < 50);
 			signal.throwIfAborted();
 			const rows = domains.map((domain) => results.get(domain) ?? {
 				domain,

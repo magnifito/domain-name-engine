@@ -21,7 +21,12 @@ export function slugify(title: string): string {
   return isReservedDeviceName(slug) ? `${slug}-project` : slug;
 }
 
+/** Normalize both label fragments in the brief and whole display names. */
+export function compactName(name: string): string {
+  return stripMarks(name).replace(/[\s_'’]+/g, '');
+}
+
 /** Domain label for a display name: "Blue Fern" -> "bluefern". Throws ValidationError. */
 export function nameLabel(name: string): string {
-  return normalizeLabel(stripMarks(name).replace(/[\s_'’]+/g, ''));
+  return normalizeLabel(compactName(name));
 }
