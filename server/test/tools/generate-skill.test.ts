@@ -32,6 +32,32 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('routes evidence by exact label when another display name shadows it', async () => {
+    const { call, close } = await fixture();
+    try {
+      expect(
+        (
+          await call('project_add_names', {
+            names: [
+              { name: 'warmbowl', label: 'ourbowl', rulesetId: 'user' },
+              { name: 'Warm Bowl', rulesetId: 'compound' },
+            ],
+          })
+        ).data,
+      ).toMatchObject({ added: [{ label: 'ourbowl' }, { label: 'warmbowl' }] });
+      await call('project_add_notes', {
+        notes: [{ name: 'warmbowl', text: 'Approved spelling', kind: 'feedback' }],
+      });
+      expect(
+        (await call('project_shortlist', { mode: 'add', names: ['warmbowl'] })).data,
+      ).toMatchObject({ shortlist: ['warmbowl'] });
+      expect((await call('project_get')).data).toMatchObject({
+        project: { names: [{ notes: [] }, { notes: [{ text: 'Approved spelling' }] }] },
+      });
+    } finally {
+      await close();
+    }
+  });
   it('pages a stable pool before saving and excludes saved labels on the next wave', async () => {
     const { call, close, checkDomains } = await fixture();
     try {

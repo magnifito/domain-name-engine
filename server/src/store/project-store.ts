@@ -165,13 +165,17 @@ function mergeResearch(
 }
 
 function findName(project: Project, name: string): NameEntry {
+  // A saved label is the identifier used by checks, notes and shortlist operations.
+  const exact = project.names.find((entry) => entry.label === name);
+  if (exact) return exact;
   let label: string | undefined;
   try {
     label = nameLabel(name);
   } catch (error) {
     if (!(error instanceof ValidationError)) throw error;
   }
-  const entry = project.names.find((n) => n.name === name || n.label === name || n.label === label);
+  const entry =
+    project.names.find((n) => n.name === name) ?? project.names.find((n) => n.label === label);
   if (!entry) {
     throw new StoreError(
       `"${name}" is not in project "${project.slug}"; add it with project_add_names first.`,
