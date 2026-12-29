@@ -91,4 +91,8 @@ For a required root, hold it constant. Compare the remaining sound and meaning. 
 
 ## Blind review
 
+Before reading the rationale, say what the name makes you picture. Then substitute a neighboring product with a different buyer problem. Would the same explanation still fit word for word? For example, “saves time for busy people” could justify a calendar, an invoice tool or a repair estimate. A driver seeing the fault and deciding before work begins gives the repair tool its own moment.
+
+For each plausible finalist, compare that first reading to the intended promise. Retain a broad name when its emotional association, sound or second meaning earns it. A name need not explain the feature. Drop it if the rationale introduces all the appeal or suggests a promise the product cannot keep. Treat the result as an editorial judgment, never customer research.
+
 Read each pooled name in a referral, an invoice and a support email. Guess the product, say the name, spell it back, and identify the biggest risk before revealing the rationale. Compare plausible alternatives in pairs. A striking association that fits the wrong business needs a compelling reason to stay. When reasonable, ask which of two contrasting finalists feels closer and why. Treat this as a user preference only after the user responds.

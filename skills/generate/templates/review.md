@@ -9,6 +9,8 @@ Use in working context only. Omit irrelevant fields. No file or project write is
 - New observation → direction → construction → candidate
 - Label, allowed full domains, previous checks and missing checks
 - Spoken introduction, reason to choose, strongest objection
+- Blind first reading before revealing the rationale
+- Neighboring product that could use the same explanation, and the detail that distinguishes this idea
 - Budget remaining = starting allowance minus unique pairs already attempted this request
 - Requested pairs this wave = distinct permitted pairs minus pairs already attempted
 
