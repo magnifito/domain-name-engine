@@ -9,6 +9,19 @@
 - `discovery_expand` accepts a saved ruleset and curated families. For example, use `{slug,mode:"deep",rulesetId:"compound",families:[{direction:"kitchen ritual",technique:"overheard line",pattern:"*",words:["First Batch","On The House"]}]}` only when appropriate. A pattern such as `"Under *"` substitutes each handpicked entry once. Avoid random combinations. Use up to 40 families of 125 entries per call. Request pages of up to 100 with the same input and increasing `offset` **before** saving survivors, since saved names change the eligible set. Count drafts once, excluding page replays. The tool removes duplicates and applies mechanical rules. Inspect style, pronunciation, near-duplicates and fit yourself.
 - Record the direction and technique on each survivor in `project_add_names`. Keep consistent direction names across related waves. Compare the user's responses, domain outcomes and competing brands before spending more checks in a direction.
 
+## Diagnose the last wave
+
+Use the first applicable row for each group of candidates. A single wave can contain several failure modes.
+
+| Observation | Next step |
+| --- | --- |
+| Mostly unknown, missing or interrupted checks | Inspect the job and provider evidence. Do not infer demand or start a replacement search while the job is active. |
+| Most drafts filtered before review | Inspect the ruleset, required words, bans and length together. Resolve genuine conflicts. Do not silently drop a hard constraint. |
+| Many duplicates or repeated explanations | Switch the customer moment or construction before paying for another lookup. |
+| Strong names, many registrations | Preserve the association. Try a less predictable phrase or another syllable inside the length limit. Keep the same domain policy. |
+| Many preliminary leads, weak reactions | Revisit the user's reasons. Compare concrete alternatives before expanding the easiest-to-register direction. |
+| Budget or renewal conflicts | Check comparable offers for already strong names. Keep the cap intact. Report a shortfall when the allowed choices run out. |
+
 ## Plan exact pairs
 
 Make one ordered set of permitted full domains per wave. Count new pairs after deduplication. `check_domains` checks the Cartesian product of its arrays. Group only labels with identical suffix lists. For one label restricted to .com and another restricted to .co.uk, make separate calls. Bound each call by 100 names, 30 suffixes and 200 pairs. For example, 75 names with three suffixes require two calls of at most 66 names each. Keep multi-label suffixes intact. Store each check against the originating saved label, including an allowed affix lookup.

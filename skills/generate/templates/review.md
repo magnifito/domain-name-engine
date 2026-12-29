@@ -16,6 +16,8 @@ Use in working context only. Omit irrelevant fields. No file or project write is
 
 ## After checking
 
+For each direction record raw drafts, excluded duplicates, editorial survivors, distinct domains attempted, unresolved checks and qualifying offers separately. Compare the same unit across waves. Choose the [next action](../references/discovery.md#diagnose-the-last-wave) from the observed failure and remaining budget.
+
 | Label | Exact domain | Verdict, source and original time | Quote, renewal and currency | Decision and reason |
 | --- | --- | --- | --- | --- |
 | | | | | |
