@@ -32,6 +32,45 @@ async function fixture() {
 }
 
 describe('generation workflow', () => {
+  it('pages a stable pool before saving and excludes saved labels on the next wave', async () => {
+    const { call, close, checkDomains } = await fixture();
+    try {
+      const names = ['Warm Bowl', 'Home Table', 'First Bowl', 'Warm Pot'];
+      const page = (offset: number) =>
+        call('discovery_expand', {
+          offset,
+          limit: 2,
+          rulesetId: 'compound',
+          families: [{ direction: 'kitchen', technique: 'phrase', pattern: '*', words: names }],
+        });
+      expect((await page(0)).data).toMatchObject({
+        drafted: 4,
+        eligible: 4,
+        drafts: [{ label: 'warmbowl' }, { label: 'hometable' }],
+      });
+      expect((await page(2)).data).toMatchObject({
+        drafted: 4,
+        eligible: 4,
+        drafts: [{ label: 'firstbowl' }, { label: 'warmpot' }],
+      });
+      expect(
+        (
+          await call('project_add_names', {
+            names: [{ name: 'Home Table', rulesetId: 'compound' }],
+          })
+        ).isError,
+      ).toBe(false);
+      expect((await page(0)).data).toMatchObject({
+        drafted: 4,
+        eligible: 3,
+        skipped: { existing: 1 },
+        drafts: [{ label: 'warmbowl' }, { label: 'firstbowl' }],
+      });
+      expect(checkDomains).not.toHaveBeenCalled();
+    } finally {
+      await close();
+    }
+  });
   it('keeps all advertised generation budgets aligned with the actual server', async () => {
     const { readFile } = await import('node:fs/promises');
     const { budgets } = await import('../../src/discovery/schema.js');
