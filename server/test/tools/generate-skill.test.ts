@@ -1,0 +1,71 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { RulesetStore } from '../../src/rulesets/store.js';
+import type { Runtime } from '../../src/runtime.js';
+import { ProjectStore } from '../../src/store/project-store.js';
+import { callJson, connectClient } from '../helpers/mcp.js';
+import { loadBrief } from '../store/brief-fixture.js';
+
+async function fixture() {
+  const home = await mkdtemp(join(tmpdir(), 'generate-skill-'));
+  const projectStore = new ProjectStore(home);
+  const checkDomains = vi.fn();
+  const client = await connectClient({
+    projectStore,
+    checkDomains,
+    rulesetStore: new RulesetStore(join(home, 'rulesets')),
+  } as unknown as Runtime);
+  const brief = await loadBrief();
+  brief.nameRules.domainPolicy = { tlds: ['com'] };
+  const {
+    project: { slug },
+  } = await projectStore.create(brief, 'Kitchen');
+  const call = (tool: string, args: Record<string, unknown> = {}) =>
+    callJson(client, tool, { slug, ...args });
+  const close = async () => {
+    await client.close();
+    await rm(home, { recursive: true, force: true });
+  };
+  return { call, close, checkDomains };
+}
+
+describe('generation workflow', () => {
+  it('records a comparison without rejecting the runner-up or inferring purchase intent', async () => {
+    const { call, close, checkDomains } = await fixture();
+    try {
+      expect(
+        (
+          await call('project_add_names', {
+            names: ['Home Batch', 'First Bowl'].map((name) => ({
+              name,
+              rulesetId: 'compound',
+              direction: name,
+            })),
+          })
+        ).isError,
+      ).toBe(false);
+      expect(
+        (
+          await call('discovery_choose', {
+            label: 'homebatch',
+            against: 'firstbowl',
+            decision: 'prefer',
+            traits: ['warm'],
+            reason: 'feels warm',
+          })
+        ).isError,
+      ).toBe(false);
+      expect((await call('discovery_overview')).data).toMatchObject({
+        decisions: 1,
+        shortlist: [],
+        directions: { 'Home Batch': { preferred: 1, wouldBuy: 0 }, 'First Bowl': { rejected: 0 } },
+        traits: { warm: { positive: 1 } },
+      });
+      expect(checkDomains).not.toHaveBeenCalled();
+    } finally {
+      await close();
+    }
+  });
+});
