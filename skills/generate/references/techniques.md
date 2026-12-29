@@ -72,6 +72,17 @@ Return each idea with its association, construction, brief connection and strong
 
 These examples are unchecked. Borrow the reasoning and leave example names out of unrelated projects.
 
+## Follow-up requests
+
+| What the user asks | Preserve | Change |
+| --- | --- | --- |
+| More fresh ideas | Brief, hard constraints and stated likes | Starting observation, repeated vocabulary and overused sounds |
+| More like a favorite | The specific reason it appealed | Other features first. If they liked rhythm, try the beat with different roots. |
+| Variants using one word | The exact requested word | Change what the other words contribute, rather than swapping in synonyms. |
+| Same name, another address | Preferred brand spelling | Only the permitted address options. Reuse earlier checks where relevant. |
+
+If the user simply names a favorite without explaining why, try distinct interpretations in a small wave. Separate the name's sound from its association. Do not store either guess as a user preference.
+
 ## When the names all sound alike
 
 Write a one-line customer promise for each possible finalist and cover up the names. If swapping explanations leaves them equally convincing, choose the clearest expression and seek a new observation. Switching “crew” to “guild” or “team” usually keeps the same mechanism. Try moving from the people doing the work to the handoff the customer no longer has to chase.

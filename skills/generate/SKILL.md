@@ -1,6 +1,6 @@
 ---
 name: generate
-description: Use when a saved naming project needs new names, more like a favorite, preference comparisons or creative-only drafts. For a new brief use brief, for an end-to-end search use find-domain. Skip standalone domain lookups and finalist reports.
+description: Use when a saved naming project needs fresh names, variants of a favorite, feedback on prior ideas or creative-only drafts. Route new briefs to brief and full searches to find-domain. Skip standalone domain checks and finalist reports.
 ---
 
 # Generate
@@ -9,7 +9,8 @@ Find names worth owning. The agent supplies creative judgment. The server stores
 
 ## Route first
 
-- New names, another wave or “more like this” for a saved brief → continue here. Resolve an ambiguous project before writes or external calls.
+- New names or another wave for a saved brief → continue here. Resolve an ambiguous project before writes or external calls.
+- Feedback alone → apply the [decision rules](references/decisions.md) and stop. A preference does not request new names or checks. For “more like this” use the [follow-up guide](references/techniques.md#follow-up-requests).
 - New project or lasting change → use `brief` to confirm and merge it. Use `find-domain` to coordinate an end-to-end search.
 - Existing shortlist only → use `research`, `language-check` or `report` as appropriate. For a standalone availability or price question use only the requested lookup.
 
