@@ -44,7 +44,7 @@ Start from moments specific to this product. Trace one piece of work from the fi
 
 Draft in two passes within the same budget. First capture the intuitive answers. Then put them away. For the second pass, temporarily exclude their main metaphors and the brief's obvious keywords. Find a less obvious detail of the work, such as a tool, a mark on a document, an industry expression or a tiny ritual. Seek a name that means one thing to a practitioner and something broader to a buyer. Keep the product's scope intact.
 
-For quick searches try 4–6 territories if useful. For deeper work add distinct directions in waves. Separate the brand strategist, copywriter, linguist, lateral thinker and domain specialist perspectives. When independent agents are available and permitted for broad work, give each the same brief, constraints, recent exclusions and a separate technique with its own share of the budget. Keep drafts private until pooling. One coordinator handles project writes and external checks. Otherwise work in separate passes. Evaluate shuffled names as a skeptical buyer without authors, scores, rationales or domain status, then inspect the reasoning.
+For quick searches try 4–6 different associations if useful. For deeper work add directions in waves using the [independent drafting protocol](references/techniques.md). Use one coordinator for pooling, writes and checks.
 
 Vary the association and construction independently. A phrase-only brief still allows a practitioner expression, an everyday idiom or a concrete instruction. See [worked examples](references/techniques.md) if ideas converge.
 

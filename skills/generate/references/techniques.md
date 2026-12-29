@@ -56,6 +56,14 @@ Use these as starting points. Select a few that fit the audience and open up dif
 35. **Time window.** Name a moment the product gives back or a deadline it makes uneventful.
 36. **Local expression.** Explore native idiom in a target market. Verify meaning and pronunciation before crossing languages.
 
+## Independent drafting protocol
+
+Choose perspectives suited to this brief. For a broad search, use independent agents only when available and authorized. Otherwise switch perspectives between isolated passes and describe them accurately. Send no unrelated project history or credentials.
+
+Give each creator the same product truth, audience, tone, constraints and exclusions, plus a distinct source of ideas and a share of the total draft allowance. The domain specialist can design memorable spoken addresses without making live checks. Creators do not delegate, write project data, call providers or see each other's drafts.
+
+Return each idea with its association, construction, brief connection and strongest risk. The coordinator keeps the raw draft count, pools and deduplicates labels, hides authors and rationales for blind evaluation and checks survivors once. If a creator fails, reassign only the known unspent allowance. Never imply the missing perspective was tested.
+
 ## Worked examples
 
 - Bakery preorders. First pass explores freshness. Second pass follows the baker counting reservations before dawn. “First Batch” evokes the morning bake and a place near the front of the queue. It risks implying a delivery promise. Discard it if that promise would mislead.
